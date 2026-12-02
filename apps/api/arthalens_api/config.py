@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     postgres_password: SecretStr = SecretStr("")  # superuser: tests only
     arthalens_owner_password: SecretStr = SecretStr("")  # migrations only
     arthalens_app_password: SecretStr = SecretStr("")  # the API's role
+    arthalens_ingest_password: SecretStr = SecretStr("")  # pipelines: public data only
 
     @field_validator("langfuse_public_key", "aws_access_key_id", "s3_endpoint_url")
     @classmethod
@@ -70,3 +71,6 @@ class Settings(BaseSettings):
 
     def app_database_url(self, name: str | None = None) -> URL:
         return self._database_url("arthalens_app", self.arthalens_app_password, name)
+
+    def ingest_database_url(self, name: str | None = None) -> URL:
+        return self._database_url("arthalens_ingest", self.arthalens_ingest_password, name)

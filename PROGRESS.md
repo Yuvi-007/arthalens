@@ -1,6 +1,18 @@
 # PROGRESS
 
-## Milestone 0: Foundation (2026-12-02), awaiting review, nothing committed
+## Milestone 0.1: Ingestion role (2026-12-02)
+
+- Alembic `0002` grants `arthalens_ingest` select and insert on public documents, chunks and
+  facts, plus entity master writes (column-limited updates: company name/sector, ticker `valid_to`).
+  It cannot see private tenant rows, update or delete filings and facts, or touch the audit ledger.
+- The role is created by `infra/postgres/init.sh`, now idempotent. On an existing volume, run:
+  `docker compose -f infra/docker-compose.yml exec postgres bash /docker-entrypoint-initdb.d/init.sh`
+  (in Git Bash, prefix with `MSYS_NO_PATHCONV=1`).
+- Verified: 166 tests pass. 12 mutations of `0002`: 10 caught (one only after fixing a test that
+  passed for the wrong reason); 2 make no behavioural difference.
+- Re-ingesting a file uses `ON CONFLICT DO NOTHING`; corrections are new fact revisions, never updates.
+
+## Milestone 0: Foundation (2026-12-02), committed and pushed (`a75b162`)
 
 ### Built
 - **Infra** (`infra/`): Postgres 16 (`5434`), Redis, Qdrant and SeaweedFS by default; Kafka and Airflow
@@ -44,13 +56,11 @@
 - **Secrets:** Postgres passwords apply on first boot only; changing `.env` later does not rotate them.
 
 ## Open decisions
-1. **Ingestion role:** only `arthalens_owner`, the migration role, can write public documents and
-   facts. Recommended: a separate `arthalens_ingest` role. Changes RLS, so it needs approval.
-2. **Audit anchor:** where to export the chain head (for example, S3 Object Lock).
+1. **Audit anchor:** where to export the chain head (for example, S3 Object Lock).
 
 ## Exact next task
-Seed-first ingestion, after review and the ingestion-role decision:
-1. User supplies 3-5 real PDFs in `data/seed/` (gitignored).
+Seed-first ingestion on the 6 PDFs in `data/seed/` (gitignored), after plan approval:
+1. Pipelines connect as `arthalens_ingest`.
 2. Failing tests first: SHA-256 idempotency, Docling page and box in top-left PDF points, unit
    normalizer.
 3. Seed PDF -> SeaweedFS -> Docling -> Postgres and Qdrant, then one citation resolved end to end.

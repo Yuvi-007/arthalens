@@ -66,7 +66,7 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **Secrets:** NEVER hardcode or commit AWS keys, API keys, or `.env` files. Verify `.gitignore` before the first commit.
 - **S3 CORS:** Maintain `infra/s3-cors.json` exposing `Accept-Ranges` and `Content-Range` for `react-pdf` streaming.
 - **Local S3:** SeaweedFS on `http://127.0.0.1:8333`; AWS S3 is selected by leaving `S3_ENDPOINT_URL` empty.
-- **PostgreSQL:** host port `5434`. The API connects as `arthalens_app`, migrations as `arthalens_owner`; set `app.tenant_id` per transaction with `set_config(..., true)`. Tests need the core stack running.
+- **PostgreSQL:** host port `5434`. The API connects as `arthalens_app`, pipelines as `arthalens_ingest` (public filings and facts only, insert-only), migrations as `arthalens_owner`. Roles come from the idempotent `infra/postgres/init.sh` (re-run it after adding a role); set `app.tenant_id` per transaction with `set_config(..., true)`. Tests need the core stack running.
 - **Langfuse Cloud:** mask prompt/filing content and never trace private tenant documents. `audit_ledger` is the 5-year SEBI source of truth. Empty keys disable tracing.
 - **Seed-First Development:** Build and test Docling, Qdrant, and the PDF Highlighter against local seed PDFs in `/data/seed` before wiring live NSE/BSE scrapers.
 - **Session Handoff:** After completing any milestone, update `PROGRESS.md` (and check off completed items in `README.md` Section 5) with what was built, verified test results, and the exact next task.

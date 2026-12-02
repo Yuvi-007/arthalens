@@ -22,6 +22,7 @@ class Db:
         return {
             "arthalens_owner": self.s.arthalens_owner_password,
             "arthalens_app": self.s.arthalens_app_password,
+            "arthalens_ingest": self.s.arthalens_ingest_password,
             "postgres": self.s.postgres_password,
         }[user].get_secret_value()
 
@@ -43,6 +44,9 @@ class Db:
 
     def app(self, tenant=None):
         return self.connect("arthalens_app", tenant)
+
+    def ingest(self):
+        return self.connect("arthalens_ingest")
 
     def owner(self):
         return self.connect("arthalens_owner")
@@ -68,7 +72,8 @@ async def create_database(template="template1"):
         db.s,
         f"CREATE DATABASE {db.name} OWNER arthalens_owner TEMPLATE {template}",
         f"REVOKE ALL ON DATABASE {db.name} FROM PUBLIC",
-        f"GRANT CONNECT ON DATABASE {db.name} TO arthalens_app",
+        # Clones do not copy database ACLs, so mirror infra/postgres/init.sh here.
+        f"GRANT CONNECT ON DATABASE {db.name} TO arthalens_app, arthalens_ingest",
     )
     return db
 

@@ -102,3 +102,9 @@ def test_database_roles_are_separate_and_passwords_stay_masked():
     assert s.owner_database_url().username == "arthalens_owner"
     assert s.app_database_url().port == 5434
     assert "app-pw" not in str(s.app_database_url())
+
+
+def test_ingest_role_has_its_own_url():
+    s = settings(arthalens_ingest_password="ingest-pw")
+    assert s.ingest_database_url().username == "arthalens_ingest"
+    assert "ingest-pw" not in str(s.ingest_database_url())
