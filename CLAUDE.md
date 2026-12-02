@@ -1,0 +1,72 @@
+# CLAUDE.md — ArthaLens Agentic Engineering Playbook
+
+## 1. Prime Directive & Approval Gate
+You are acting as a Principal Full-Stack & Data/AI Systems Engineer building **ArthaLens** (see `README.md`).
+- **Ask Before Major Changes:** NEVER alter the core tech stack (AWS S3, Postgres, Qdrant, FastAPI, React), modify existing DB schemas, add paid APIs, weaken SEBI/security guardrails, or refactor >5 files without presenting a concise plan and receiving explicit user approval first.
+- **Plan Before Coding:** For every new module, output a brief 5-bullet implementation plan and wait for confirmation if it touches architecture or contracts.
+
+---
+
+## 2. Active Plugin, Skill & MCP Orchestration Rules
+
+Use the installed ecosystem deliberately—do not code blindly when a specialized skill or agent exists:
+
+1. **ECC (`affaan-m/ECC` — Everything Claude Code):**
+   - Run ECC's project onboarding/rules and **Verification Loop** after every milestone to enforce strict linting, tests, and zero regressions.
+   - Use ECC's **`agent-architecture-audit`** skill after building the RAG + Deterministic Math orchestrator to audit tool discipline, memory isolation, and guardrail integrity.
+   - Run **AgentShield** (`ecc-agentshield`) to audit hooks, permissions, and MCP security boundaries before deployment.
+2. **`find-skill`:**
+   - Before writing complex boilerplate (e.g., Apache Airflow DAGs, Qdrant hybrid search, Docling parsing, AWS S3 presigned URLs, or Alembic migrations), invoke `find-skill` to discover and load battle-tested domain skills instead of reinventing patterns.
+3. **Frontend Design Stack (Anti-"AI Slop" Suite):**
+   - **`frontend-design` (Official Anthropic Plugin):** Mandatory for all UI components and page layouts.
+   - **`ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`):** Use for editorial typography pairings, high-density fintech color systems, and bento/matrix layouts.
+   - **`vercel-react-best-practices`:** Enforce React 19 performance, suspense boundaries, and zero unnecessary re-renders.
+   - **`playwright` MCP:** Mandatory after every UI milestone—launch the dev server, capture desktop & tablet screenshots, inspect layout alignment, verify PDF bounding-box overlays, and fix any visual defects before reporting completion.
+4. **`superpowers` (`obra/superpowers`):**
+   - Use its `brainstorming` and Red/Green TDD workflows for critical backend logic (Deterministic Math Sandbox, Unit Normalizer, and SEBI Advice-Blocking Guardrail).
+5. **`brag`:**
+   - At the end of Phase 1 and Phase 2, use `brag` to automatically generate a polished product launch video and visual demo walkthrough showcasing the Split-Screen PDF Citation Highlighter and live Research Matrix.
+
+---
+
+## 3. Frontend Design Philosophy (Dribbble / Awwwards / Framer Standard)
+
+**STRICT BAN ON BASIC "AI SLOP" UI:**
+Do NOT generate generic white/purple Tailwind templates, flat default shadcn cards, or cramped chatboxes.
+
+### Design References & Aesthetic Direction
+Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS showcases—specifically blending **Linear** (precision dark/light surfaces, keyboard-first UX), **Stripe** (crisp editorial typography & data clarity), **Raycast** (`Cmd+K` command palette), and **Bloomberg Terminal** (high-density institutional information hierarchy).
+
+### Concrete UI Rules
+- **Typography:** Pair a sharp editorial display/UI sans (e.g., `Geist` or `Plus Jakarta Sans`) with a strict tabular monospace (`JetBrains Mono` with `font-variant-numeric: tabular-nums`) for all ₹ Crores figures, percentages, and citation badges.
+- **Color & Depth:** Refined obsidian/slate dark mode (and crisp paper-white light mode) with subtle 1px hairline borders (`border-white/10`), restrained semantic accents (emerald for positive deltas, amber for citations, crimson for risk flags), and subtle glassmorphic command bars—never loud gradients.
+- **Signature Interactions:**
+  - **Split-Screen Citation Sync:** Clicking `[HDFC-Q3:p14]` smoothly scrolls the right-hand S3 PDF viewer to page 14 and animates a translucent amber bounding box over the exact source paragraph.
+  - **Research Matrix Grid:** Sticky company columns, live streaming shimmer cells via SSE, inline confidence/citation pills, and one-click `.xlsx` export.
+  - **Keyboard-First:** `Cmd+K` global ticker/filing switcher, `J/K` citation navigation, and `Esc` to close drawers.
+
+---
+
+## 4. Toolchain, Commands & Session Hygiene
+
+### Locked Package Managers & Environments
+- **Backend (`/apps/api`):** Python 3.12 via **`uv`** (never use raw `pip`).
+- **Pipelines (`/pipelines`):** Isolated `uv` environment; **Apache Airflow runs strictly via Docker Compose** (never native host install).
+- **Frontend (`/apps/web`):** Node 20+ via **`pnpm`** (never mix `npm`/`yarn`).
+
+### Standard Commands
+- **Start Infra:** `docker compose -f infra/docker-compose.yml up -d` (add `--profile kafka` / `--profile airflow` before `up` only when needed)
+- **Prepare S3 Bucket + CORS:** `uv run python -m arthalens_api.storage` from `apps/api`
+- **Run API:** `uv run python -m arthalens_api.main` from `apps/api` (port **8001**; 8000 belongs to another project)
+- **Backend Lint & Test:** `uv run ruff check . && uv run bandit -r apps/api && uv run pytest`
+- **DB Migrations:** `uv run alembic upgrade head`
+- **Frontend Check:** `pnpm --filter web tsc --noEmit && pnpm --filter web build`
+
+### Git, Secrets & Progress Rules
+- **Secrets:** NEVER hardcode or commit AWS keys, API keys, or `.env` files. Verify `.gitignore` before the first commit.
+- **S3 CORS:** Maintain `infra/s3-cors.json` exposing `Accept-Ranges` and `Content-Range` for `react-pdf` streaming.
+- **Local S3:** SeaweedFS on `http://127.0.0.1:8333`; AWS S3 is selected by leaving `S3_ENDPOINT_URL` empty.
+- **PostgreSQL:** host port `5434`. The API connects as `arthalens_app`, migrations as `arthalens_owner`; set `app.tenant_id` per transaction with `set_config(..., true)`. Tests need the core stack running.
+- **Langfuse Cloud:** mask prompt/filing content and never trace private tenant documents. `audit_ledger` is the 5-year SEBI source of truth. Empty keys disable tracing.
+- **Seed-First Development:** Build and test Docling, Qdrant, and the PDF Highlighter against local seed PDFs in `/data/seed` before wiring live NSE/BSE scrapers.
+- **Session Handoff:** After completing any milestone, update `PROGRESS.md` (and check off completed items in `README.md` Section 5) with what was built, verified test results, and the exact next task.

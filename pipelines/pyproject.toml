@@ -1,0 +1,34 @@
+[project]
+name = "arthalens-pipelines"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "aiokafka>=0.15.0",
+    "boto3>=1.44.17",
+    "docling>=2.155.0",
+    "feedparser>=6.0.14",
+    "groq>=1.7.0",
+    "httpx>=0.29.0",
+    "playwright>=1.65.2",
+    "pyannote-audio>=4.1.1",
+    "pydantic-settings>=2.16.3",
+    "qdrant-client>=1.20.0",
+    "sentence-transformers>=6.3.0",
+    "structlog>=26.1.0",
+    "torch>=2.15.0",
+    "torchaudio>=2.11.1",
+    "torchvision>=0.29.2",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132", marker = "sys_platform == 'win32'" }
+torchvision = { index = "pytorch-cu132", marker = "sys_platform == 'win32'" }
+torchaudio = { index = "pytorch-cu132", marker = "sys_platform == 'win32'" }

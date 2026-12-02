@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.tsbuildinfo
+.playwright-mcp/
+.claude/settings.local.json
+data/seed/*
+!data/seed/.gitkeep
+.coverage
+
+# Third-party skill copied from an unlicensed repo: local use only, not redistributed.
+.claude/skills/vercel-react-best-practices/

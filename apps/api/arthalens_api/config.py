@@ -1,0 +1,72 @@
+from pathlib import Path
+from typing import Self
+
+from pydantic import SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[3] / ".env", extra="ignore"
+    )
+
+    api_host: str = "127.0.0.1"
+    api_port: int = 8001
+
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    reranker_model: str = "BAAI/bge-reranker-base"
+
+    langfuse_public_key: str = ""
+    langfuse_secret_key: SecretStr = SecretStr("")
+    langfuse_host: str = "https://cloud.langfuse.com"
+
+    # Empty endpoint means real AWS S3; a URL selects a local S3-compatible server.
+    s3_endpoint_url: str = ""
+    s3_bucket: str = "arthalens-bronze"
+    aws_region: str = "ap-south-1"
+    aws_access_key_id: str = ""
+    aws_secret_access_key: SecretStr = SecretStr("")
+
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = 5434
+    postgres_db: str = "arthalens"
+    postgres_password: SecretStr = SecretStr("")  # superuser: tests only
+    arthalens_owner_password: SecretStr = SecretStr("")  # migrations only
+    arthalens_app_password: SecretStr = SecretStr("")  # the API's role
+
+    @field_validator("langfuse_public_key", "aws_access_key_id", "s3_endpoint_url")
+    @classmethod
+    def strip(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("langfuse_secret_key", "aws_secret_access_key")
+    @classmethod
+    def strip_secret(cls, value: SecretStr) -> SecretStr:
+        return SecretStr(value.get_secret_value().strip())
+
+    @model_validator(mode="after")
+    def aws_keys_come_in_pairs(self) -> Self:
+        if bool(self.aws_access_key_id) != bool(self.aws_secret_access_key):
+            raise ValueError("Set both AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or neither")
+        return self
+
+    @property
+    def langfuse_enabled(self) -> bool:
+        return bool(self.langfuse_public_key and self.langfuse_secret_key)
+
+    def _database_url(self, user: str, password: SecretStr, name: str | None) -> URL:
+        return URL.create(
+            "postgresql+asyncpg",
+            username=user,
+            password=password.get_secret_value(),
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=name or self.postgres_db,
+        )
+
+    def owner_database_url(self, name: str | None = None) -> URL:
+        return self._database_url("arthalens_owner", self.arthalens_owner_password, name)
+
+    def app_database_url(self, name: str | None = None) -> URL:
+        return self._database_url("arthalens_app", self.arthalens_app_password, name)

@@ -1,0 +1,6 @@
+# Entry point: docker compose -f infra/docker-compose.yml up -d
+# `include` lets that command read secrets from the repo-root .env.
+name: arthalens
+include:
+  - path: services.yml
+    env_file: ../.env

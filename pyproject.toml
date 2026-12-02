@@ -1,0 +1,51 @@
+# Root environment: backend (apps/api) plus dev tooling, so `uv run ...` works from the repo root.
+# pipelines/ and evals/ are deliberately separate uv projects (runtime isolation).
+[project]
+name = "arthalens"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = ["arthalens-api"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+arthalens-api = { workspace = true }
+
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["apps/api", "tests/db"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+mypy_path = "apps/api"
+packages = ["arthalens_api"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S608"]

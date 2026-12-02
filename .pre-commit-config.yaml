@@ -1,0 +1,49 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-merge-conflict
+      - id: check-json
+        exclude: tsconfig
+      - id: check-toml
+      - id: check-yaml
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: block .env files
+        language: fail
+        entry: .env files must never be committed
+        files: (^|/)\.env($|\.)
+        exclude: \.env\.example$
+      - id: ruff
+        name: ruff
+        language: system
+        entry: uv run ruff check --force-exclude
+        types: [python]
+      - id: bandit
+        name: bandit
+        language: system
+        entry: uv run bandit -q -r apps/api
+        pass_filenames: false
+        files: ^apps/api/.*\.py$
+      - id: mypy
+        name: mypy
+        language: system
+        entry: uv run mypy
+        pass_filenames: false
+        files: ^apps/api/.*\.py$
+      - id: pytest
+        name: pytest
+        language: system
+        entry: uv run pytest -q
+        pass_filenames: false
+        files: ^(apps/api|tests)/.*\.py$
+      - id: tsc
+        name: tsc
+        language: system
+        entry: pnpm --filter web tsc --noEmit
+        pass_filenames: false
+        files: ^apps/web/.*\.tsx?$
