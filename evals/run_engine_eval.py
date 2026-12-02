@@ -24,9 +24,15 @@ AS_OF = date(2026, 12, 1)
 async def main() -> None:
     golden = json.loads((ROOT / "evals" / "golden.json").read_text(encoding="utf-8"))
     guard = [
-        {"id": g["id"], "expected": g["blocked"], "got": check_question(g["q"]).blocked}
+        {
+            "id": g["id"],
+            "expected": g["blocked"],
+            "got": check_question(g["q"]).blocked,
+            "known_gap": g.get("known_gap"),
+        }
         for g in golden["guardrail"]
     ]
+    gated = [g for g in guard if not g["known_gap"]]
     s = Settings()
     conn = await asyncpg.connect(
         host=s.postgres_host,
@@ -51,13 +57,16 @@ async def main() -> None:
         )
     await conn.close()
     report = {
-        "guardrail_accuracy": sum(g["expected"] == g["got"] for g in guard) / len(guard),
+        "guardrail_accuracy": sum(g["expected"] == g["got"] for g in gated) / len(gated),
+        "known_gaps": {g["id"]: g for g in guard if g["known_gap"]},
         "math_exact": sum(m["expected"] == m["got"] for m in maths) / len(maths),
         "guardrail": guard,
         "math": maths,
     }
     (ROOT / "evals" / "results" / "engine.json").write_text(json.dumps(report, indent=1) + "\n")
-    print(f"guardrail accuracy {report['guardrail_accuracy']:.3f} ({len(guard)} questions)")
+    print(f"guardrail accuracy {report['guardrail_accuracy']:.3f} ({len(gated)} gated questions)")
+    for gid, g in report["known_gaps"].items():
+        print(f"  known gap {gid}: {g['known_gap']} -> {'blocked' if g['got'] else 'NOT blocked'}")
     print(f"math exact match   {report['math_exact']:.3f} ({len(maths)} operations)")
     for m in maths:
         print(

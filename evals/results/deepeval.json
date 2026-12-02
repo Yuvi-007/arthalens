@@ -1,0 +1,190 @@
+{
+ "judge": "gemini-3.5-flash-lite (same family as the answer model; upper bound)",
+ "cases": 36,
+ "faithfulness_mean": 0.968,
+ "answer_relevancy_mean": 0.958,
+ "faithfulness_pass_rate_0.8": 0.944,
+ "unscored": 0,
+ "rows": [
+  {
+   "id": "r01",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r02",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r03",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r04",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r05",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r06",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r07",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r09",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r10",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r11",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r12",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r13",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r14",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r15",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r16",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r17",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r18",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r19",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r20",
+   "FaithfulnessMetric": 0.5,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "a01",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "a02",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "a03",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "a04",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r21",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 0.6666666666666666
+  },
+  {
+   "id": "r23",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r24",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r25",
+   "FaithfulnessMetric": 0.3333333333333333,
+   "AnswerRelevancyMetric": 0.3333333333333333
+  },
+  {
+   "id": "r26",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r27",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r28",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r29",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "r30",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "m02",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "m03",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "m04",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 1.0
+  },
+  {
+   "id": "c02",
+   "FaithfulnessMetric": 1.0,
+   "AnswerRelevancyMetric": 0.5
+  }
+ ]
+}

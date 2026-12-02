@@ -42,6 +42,17 @@ def _text(cell: Cell, value: str) -> None:
     cell.data_type = "s"
 
 
+def _append(ws: Any, values: list[Any]) -> None:
+    """Append a row; every string goes through _text, so no label or name can become a formula."""
+    row = ws.max_row + 1 if ws.max_row > 1 or ws.cell(1, 1).value is not None else 1
+    for col, value in enumerate(values, start=1):
+        cell = ws.cell(row, col)
+        if isinstance(value, str):
+            _text(cell, value)
+        else:
+            cell.value = value
+
+
 def _number(cell: Cell, value: str, unit: str) -> None:
     cell.value = float(value)
     cell.number_format = CRORE if unit == "INR_CRORE" else REPORTED_PERCENT
@@ -74,13 +85,13 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
                 col["label"],
             ]
             plan += [(col, "current"), (col, "prior"), (col, "formula")]
-    ws.append(headers)
+    _append(ws, headers)
     for c in ws[1]:
         c.font = Font(bold=True)
 
     sources: dict[str, dict[str, str]] = {}
     for r, row in enumerate(result["rows"], start=2):
-        ws.cell(r, 1, row["name"])
+        _text(ws.cell(r, 1), row["name"])
         col_index = 2
         for col, role in plan:
             cell = result["cells"].get(f"{row['isin']}|{col['id']}", {"status": "error"})
@@ -107,7 +118,7 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
                 _number(target, inp["value"], inp["unit"])
                 _link(target, app_base, [inp["citation"]])
                 if role == "prior":
-                    ws.cell(1, col_index).value = f"{col['label']}: {inp['fiscal_period']} (₹ Cr)"
+                    _text(ws.cell(1, col_index), f"{col['label']}: {inp['fiscal_period']} (₹ Cr)")
             else:  # live formula over the two visible inputs to its left
                 cur = f"{get_column_letter(col_index - 2)}{r}"
                 pri = f"{get_column_letter(col_index - 1)}{r}"
@@ -122,7 +133,8 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
         ws.column_dimensions[get_column_letter(i)].width = 26
 
     src = wb.create_sheet("Sources")
-    src.append(
+    _append(
+        src,
         [
             "Citation",
             "Company",
@@ -134,11 +146,12 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
             "x1",
             "y1",
             "Open in ArthaLens",
-        ]
+        ],
     )
     for cite, meta in sources.items():
         doc, page, box = cite.strip("[]").split(":")
-        src.append(
+        _append(
+            src,
             [
                 cite,
                 meta["company"],
@@ -147,7 +160,7 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
                 int(page),
                 *map(float, box.split(",")),
                 app_link(app_base, cite),
-            ]
+            ],
         )
         src.cell(src.max_row, 10).hyperlink = app_link(app_base, cite)
 
@@ -159,20 +172,21 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
         ("Requested by", result["actor"]),
         ("Answer model", result.get("model", "")),
     ):
-        audit.append([label, value])
-    audit.append([])
-    audit.append(["Company", "Column", "Status", "Attempts", "Request id"])
+        _append(audit, [label, value])
+    _append(audit, [])
+    _append(audit, ["Company", "Column", "Status", "Attempts", "Request id"])
     for row in result["rows"]:
         for col in result["columns"]:
             cell = result["cells"].get(f"{row['isin']}|{col['id']}", {})
-            audit.append(
+            _append(
+                audit,
                 [
                     row["name"],
                     col["label"],
                     cell.get("status", "error"),
                     cell.get("attempts", ""),
                     cell.get("request_id") or "",
-                ]
+                ],
             )
 
     out = io.BytesIO()

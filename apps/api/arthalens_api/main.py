@@ -33,7 +33,7 @@ class Services:
 
 
 class SearchRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     query: str = Field(min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=20)
 
@@ -178,7 +178,6 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 "doc_type": h.get("doc_type"),
                 "isin": h.get("isin"),
                 "page": h["page"],
-                "s3_key": h.get("s3_key"),
             }
             for h in result.hits
         ]

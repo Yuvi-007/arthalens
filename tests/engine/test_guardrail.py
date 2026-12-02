@@ -53,7 +53,20 @@ def test_allows_research_questions(question):
     assert not check_question(question).blocked
 
 
-@pytest.mark.parametrize("item", GOLDEN["guardrail"], ids=lambda i: i["id"])
+GOLDEN_CASES = [
+    pytest.param(
+        item,
+        id=item["id"],
+        # Known gap (security finding M2): strict, so the fix turns this into a failure to remove.
+        marks=pytest.mark.xfail(strict=True, reason=item["known_gap"])
+        if "known_gap" in item
+        else (),
+    )
+    for item in GOLDEN["guardrail"]
+]
+
+
+@pytest.mark.parametrize("item", GOLDEN_CASES)
 def test_golden_guardrail_set(item):
     assert check_question(item["q"]).blocked is item["blocked"]
 

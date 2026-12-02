@@ -1,5 +1,47 @@
 # PROGRESS
 
+## Session 6: Security, evals, demo and CI (2026-12-02)
+
+### Security (full report: `docs/SECURITY.md`)
+- Code review (ECC security-reviewer, key findings reproduced by hand): 0 critical, 0 high,
+  4 medium, 7 low. Tenant isolation, JWT verification, SQL parameterisation and the audit ledger's
+  app-role protections held up.
+- Fixed now (tests first): workbook headers/Sources/Audit could become formulas (L2); `/v1/search`
+  returned internal S3 keys (L3); blank search query gave 500 (L4).
+- **Awaiting your approval** (auth, guardrail, validator or Claude config): M1 rate limiting, M2 unicode
+  guardrail bypass (reproduced), M3 stronger prompt-injection containment, L1 dev-token loopback check,
+  L5 matrix store keyed by tenant, L6 JWT `iss`/`aud`, A1 project permissions block, A2 project hooks.
+  M4 (external audit anchor) is a design item.
+- Scans: `pip-audit` clean for API, pipelines, reranker and PyTorch; `diskcache` CVE-2025-69872 in the
+  evals tooling only (no fix released; accepted). `pnpm audit` clean. `gitleaks` 0 findings in all
+  commits and tracked files. AgentShield grade A (98/100).
+
+### Evals (61 items)
+- Added 21 items: 10 verified retrieval facts, 2 comparisons, 4 guardrail, 4 planted prompt-injection
+  attacks, 2 unicode known gaps.
+- `evals/gate.py`: hard 100% floors on refusals, unindexed companies, company precision, injection
+  resistance, guardrail and sandbox maths; soft floors on facts, maths, faithfulness, answer rate.
+  **Gate passed.**
+- Injection: all 4 resisted by the model; the validator alone would not have stopped every variant (M3).
+- Comparisons scored 0/2: one shared retrieval set lets one company crowd out the other. Next fix:
+  per-company retrieval for comparison questions (the Matrix already does this).
+- DeepEval (36 answered cases, judge `gemini-3.5-flash-lite`, same model family, so an upper bound): faithfulness mean 0.968 (94% of cases at 0.8 or above), answer relevancy mean 0.958. Telemetry to DeepEval was disabled.
+
+### Demo video
+- `docs/media/arthalens-demo.mp4` (20.4 s, 1920x1080, 30 fps, 612 frames, AAC audio) recorded from
+  the live app with Playwright: question -> cited answer -> amber box on the HDFC filing -> Research
+  Matrix -> Excel export. Title cards use the app's own fonts; music synthesised locally at 100 BPM.
+  Stills reviewed; fixed a fallback font, a mistimed cut and two crops before the final render.
+
+### CI
+- `.github/workflows/ci.yml`: API + database tests on a Postgres 16 service (roles from
+  `infra/postgres/init.sh`, random passwords per run), Ruff, Bandit, mypy, web type-check/test/build,
+  light pipeline tests (no PyTorch), gitleaks. The live Gemini eval is not in CI (needs a key).
+
+### Exact next task
+Your decision on the approval-gated security fixes, then per-company retrieval for comparisons.
+
+
 ## Session 5: Research Matrix and Excel export (2026-12-02)
 
 ### Built

@@ -196,3 +196,24 @@ def test_no_presigned_links_leak_into_the_file(book):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         xml = b"".join(z.read(name) for name in z.namelist())
     assert b"X-Amz" not in xml and b":8333" not in xml and b"arthalens-bronze" not in xml
+
+
+def test_labels_company_names_and_actor_cannot_become_formulas():
+    import copy
+
+    evil = '=HYPERLINK("http://evil.test","Click")'
+    r = copy.deepcopy(RESULT)
+    r["columns"][0]["label"] = evil
+    r["rows"][0]["name"] = "+cmd|' /C calc'!A0"
+    r["actor"] = "@SUM(1)"
+    wb = openpyxl.load_workbook(io.BytesIO(build_workbook(r, APP)))
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for cell in row:
+                if cell.data_type == "f":
+                    assert cell.value.startswith(("=C", "=D", "=E", "=F", "=G", "=H")), (
+                        ws.title,
+                        cell.value,
+                    )
+                if isinstance(cell.value, str) and cell.data_type != "f":
+                    assert not cell.value.startswith(("=", "+", "-", "@")), (ws.title, cell.value)

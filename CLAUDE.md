@@ -65,6 +65,8 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **Reranker (local GPU, optional):** `uv run --directory services/reranker python -m arthalens_reranker.app` (127.0.0.1:8002; off in the answer path, see PROGRESS.md)
 - **Company reference list (once):** download NSE's `EQUITY_L.csv` to `data/reference/` (gitignored); without it, unindexed companies are not detected
 - **Live answer eval (needs GEMINI_API_KEY):** `uv run python evals/run_answer_eval.py`
+- **Release gate:** `uv run python evals/gate.py` (after `evals/run_engine_eval.py` and `evals/run_answer_eval.py`); DeepEval: `uv run --directory evals python run_deepeval.py`
+- **CI:** `.github/workflows/ci.yml` (lint, types, API + DB tests on a Postgres service, web, light pipeline tests, gitleaks)
 - **Evals:** `uv run python evals/run_retrieval_eval.py` and `uv run python evals/run_engine_eval.py`
 - **Web dev server:** `pnpm --filter web dev` (http://localhost:5173; needs the API with `APP_ENV=dev` for the local sign-in token)
 - **Web unit + E2E:** `pnpm --filter web test` and `pnpm --filter web e2e` (live stack running; uses installed Chrome)

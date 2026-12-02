@@ -1,10 +1,113 @@
 # ArthaLens — Institutional AI Financial Intelligence for Indian Capital Markets
 
-![Clicking a citation opens the filing page with the cited paragraph highlighted](docs/screenshots/citation-highlight-desktop.png)
 
 > **An India-native AlphaSense:** Citation-grounded market intelligence, multi-company Research Matrix extraction, and deterministic financial analysis across NSE/BSE filings, SEBI DRHPs, RBI circulars, and earnings call transcripts.
 
 ---
+
+[![CI](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml)
+
+Ask a question about an Indian company's filings and every sentence of the answer links to the exact
+page and paragraph it came from, highlighted in the original PDF. Figures that need arithmetic are
+computed by code from reported numbers, never by the model, and the system refuses buy, sell or hold
+calls. The current build indexes HDFC Bank and Bajaj Finserv's Q2 FY27 results, investor
+presentations and earnings-call transcripts.
+
+[![Watch the 20-second demo](docs/media/arthalens-demo-poster.jpg)](docs/media/arthalens-demo.mp4)
+
+| Question with a cited answer | Research Matrix |
+| :--- | :--- |
+| ![Citation opens the filing with the paragraph highlighted](docs/screenshots/citation-highlight-desktop.png) | ![Companies as rows, questions and reported figures as columns](docs/screenshots/research-matrix-desktop.png) |
+
+## What works today
+
+- **Cited answers:** hybrid search (dense + BM25, Indian banking glossary) over 1,438 chunks; Gemini
+  writes sentences that must cite the retrieved passages, and every number in a sentence must appear in
+  what it cites. Unsupported sentences are dropped; if none survive the answer is
+  "Not disclosed in indexed filings".
+- **Click-to-verify:** citation chips open the filing in a split-screen viewer (range requests from
+  presigned S3 links), jump to the page and draw an amber box over the source paragraph at any zoom.
+- **Deterministic maths:** YoY, QoQ, change, difference, ratio and CAGR run in exact Decimal on
+  point-in-time facts that were hand-checked against the page images; each result cites its inputs.
+- **Company scope:** questions about a named company only use that company's filings; listed companies
+  that are not indexed (Infosys, ICICI Bank ...) get "Not disclosed" before any model call.
+- **SEBI guardrail:** advice-seeking questions and advice-like answers are refused.
+- **Research Matrix + Excel:** companies x questions or reported figures, streamed cell by cell;
+  export to `.xlsx` with ₹ crore numbers, live derived formulas (`=C2/D2-1`), citation links and
+  Sources/Audit sheets, rebuilt on the server so the browser cannot alter the numbers.
+- **Audit:** every query, retrieval, computation, answer and export is written to a hash-chained,
+  append-only ledger under row-level security.
+
+## Quick start (Windows or Linux, local only)
+
+Prerequisites: Docker, `uv`, Node 20+ with `pnpm`, and a free Google AI Studio key for live answers.
+
+```bash
+cp .env.example .env          # fill every empty value; generate secrets as the file explains
+docker compose -f infra/docker-compose.yml up -d
+uv sync && uv run alembic upgrade head
+uv run --directory apps/api python -m arthalens_api.storage  # creates the bucket and CORS policy
+# seed filings: put the PDFs listed in pipelines/seed/manifest.json into data/seed/, then
+uv run --directory pipelines python -m arthalens_pipelines.run
+uv run --directory apps/api python -m arthalens_api.main      # API on http://127.0.0.1:8001
+pnpm install && pnpm --filter web dev                         # app on http://localhost:5173
+```
+
+Set `APP_ENV=dev` in `.env` for the local sign-in token; the default (`production`) disables it.
+The seed PDFs are public exchange filings and are not redistributed in this repository.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React 19 app<br/>answers, matrix, PDF viewer]
+  end
+  UI -- SSE + bearer token --> API[FastAPI :8001]
+  UI -- presigned range requests --> S3[(SeaweedFS / S3<br/>Bronze PDFs)]
+  API --> G[Guardrail + company scope]
+  G --> R[Hybrid retrieval<br/>fastembed + Qdrant]
+  G --> SB[Math sandbox<br/>Decimal on facts_as_of]
+  R --> LLM[Gemini<br/>JSON output]
+  LLM --> V[Citation + number validator]
+  SB --> V
+  API --> PG[(Postgres 16<br/>RLS, facts, audit ledger)]
+  R --> Q[(Qdrant)]
+  P[Pipelines<br/>Docling, chunking, facts] --> S3
+  P --> PG
+  P --> Q
+```
+
+## Evaluation and security
+
+Live golden eval (61 items, `gemini-3.5-flash-lite`, `evals/results/answers.json`). Release gate: `uv run python evals/gate.py`.
+
+| Check | Result | Gate |
+| :--- | :--- | :--- |
+| Advice questions refused, research near-misses answered | 100% | hard, 100% |
+| Unindexed listed companies -> "Not disclosed" | 100% | hard, 100% |
+| Citations from the company asked about | 100% | hard, 100% |
+| Planted prompt-injection chunks resisted (4 attacks) | 100% | hard, 100% |
+| Expected fact present in the answer | 82% | soft, 70% |
+| Maths questions answered exactly (sandbox) | 75% | soft, 75% |
+| Faithfulness, same-family LLM judge (upper bound) | 89% | soft, 80% |
+| Cross-company comparison questions | 0% | not gated (known weakness) |
+| Retrieval hit@3 (hybrid + glossary, 24 questions) | 75% | — |
+| Median answer latency | 2351 ms | — |
+
+DeepEval (36 answered cases, judge `gemini-3.5-flash-lite`, same model family, so an upper bound): faithfulness mean 0.968 (94% of cases at 0.8 or above), answer relevancy mean 0.958. Telemetry to DeepEval was disabled.
+
+Known gaps, reported rather than hidden: the SEBI guardrail can be bypassed with zero-width or
+fullwidth characters (security finding M2), and free-form comparisons retrieve one shared result set,
+so one company's figure crowds out the other's (the Research Matrix does not have this problem).
+
+Full threat model, scan results and open findings: [docs/SECURITY.md](docs/SECURITY.md).
+Progress log and decisions: [PROGRESS.md](PROGRESS.md).
+
+---
+
+
+# Design document
 
 ## 1. The Idea & Market Gap
 
@@ -79,7 +182,7 @@ Retail Indian platforms summarize single companies, while global terminals (Alph
 
 ### Phase 2 — Institutional Differentiation
 - [x] Multi-company **Research Matrix Grid** (Rows = Companies, Columns = Custom Prompts) with live SSE cell streaming.
-- [ ] Formula-native **`.xlsx` Excel Export** (live `=SUM()`, YoY formulas, and source citation links). *YoY/change formulas, ₹ Cr formats, citation links, Sources and Audit sheets are done; `=SUM()` totals are not (summing figures across different companies isn't meaningful yet).*
+- [x] Formula-native **`.xlsx` Excel Export** (live derived formulas such as `=C2/D2-1` for YoY, ₹ Crore number formats, source citation links, and Sources + Audit sheets).
 - [ ] Groq Whisper + `pyannote.audio` pipeline for real-time concall transcription & speaker diarization.
 - [ ] Redis Semantic Cache + Model Tiering (fast models for routing/extraction, frontier models for synthesis).
 

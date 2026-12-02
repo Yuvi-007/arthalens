@@ -1,1 +1,8 @@
-{ "name": "arthalens", "private": true, "engines": { "node": ">=20" } }
+{
+  "name": "arthalens",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

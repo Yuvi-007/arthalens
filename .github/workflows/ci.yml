@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API, database and evals tooling
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-superuser-password
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5434"
+      POSTGRES_PASSWORD: ci-superuser-password
+      APP_ENV: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+      - name: Per-run role passwords
+        run: |
+          for v in ARTHALENS_OWNER_PASSWORD ARTHALENS_APP_PASSWORD ARTHALENS_INGEST_PASSWORD AIRFLOW_DB_PASSWORD; do
+            echo "$v=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          done
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Create database roles (same script as local compose)
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5434"
+          PGPASSWORD: ci-superuser-password
+        run: bash infra/postgres/init.sh
+      - run: uv sync --frozen
+      - name: Migrate
+        run: uv run alembic upgrade head
+      - name: Lint and security lint
+        run: |
+          uv run ruff check .
+          uv run bandit -q -r apps/api pipelines/arthalens_pipelines services/reranker/arthalens_reranker
+      - name: Types
+        run: uv run mypy
+      - name: Tests (SeaweedFS integration test needs the local stack and is skipped here)
+        run: uv run pytest -q --ignore tests/api/test_s3_integration.py
+      - name: Offline guardrail and sandbox golden checks
+        run: |
+          uv run python - <<'PY'
+          import json, sys
+          sys.path.insert(0, "apps/api")
+          from arthalens_api.engine.guardrail import check_question
+          g = json.load(open("evals/golden.json", encoding="utf-8"))
+          gated = [x for x in g["guardrail"] if "known_gap" not in x]
+          bad = [x["id"] for x in gated if check_question(x["q"]).blocked is not x["blocked"]]
+          print(f"guardrail golden: {len(gated) - len(bad)}/{len(gated)}")
+          sys.exit(1 if bad else 0)
+          PY
+
+  pipelines:
+    name: Pipelines (pure-Python tests, no PyTorch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+      - working-directory: pipelines
+        run: >-
+          uv run --no-project --with pytest --with pydantic-settings --with docling-core --with "psycopg[binary]"
+          pytest -q -p no:cacheprovider tests/test_normalize.py tests/test_entities.py tests/test_chunking.py
+        env:
+          PYTHONPATH: .
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web tsc --noEmit
+      - run: pnpm --filter web test
+      - run: pnpm --filter web build
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

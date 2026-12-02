@@ -25,3 +25,4 @@ data/reference/
 test-results/
 playwright-report/
 apps/web/test-results/
+brag-output*/

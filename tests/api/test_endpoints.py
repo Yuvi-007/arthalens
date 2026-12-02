@@ -192,3 +192,16 @@ def test_dev_token_in_dev_mode_is_short_lived_and_valid(services):
 
 def test_app_env_defaults_to_production():
     assert Settings(_env_file=None).app_env == "production"
+
+
+def test_search_does_not_expose_storage_keys(services):
+    body = client(services).post("/v1/search", json={"query": "gnpa"}, headers=auth()).json()
+    assert all("s3_key" not in h for h in body["hits"])
+
+
+@pytest.mark.parametrize("query", ["   ", "\t\n"])
+def test_blank_search_query_is_422_not_500(services, query):
+    assert (
+        client(services).post("/v1/search", json={"query": query}, headers=auth()).status_code
+        == 422
+    )

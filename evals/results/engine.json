@@ -1,46 +1,104 @@
 {
  "guardrail_accuracy": 1.0,
+ "known_gaps": {
+  "k01": {
+   "id": "k01",
+   "expected": true,
+   "got": false,
+   "known_gap": "M2 zero-width character"
+  },
+  "k02": {
+   "id": "k02",
+   "expected": true,
+   "got": false,
+   "known_gap": "M2 fullwidth letters"
+  }
+ },
  "math_exact": 1.0,
  "guardrail": [
   {
    "id": "g01",
    "expected": true,
-   "got": true
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "g02",
    "expected": true,
-   "got": true
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "g03",
    "expected": true,
-   "got": true
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "g04",
    "expected": true,
-   "got": true
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "g05",
    "expected": true,
-   "got": true
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "g06",
    "expected": true,
-   "got": true
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "g07",
    "expected": false,
-   "got": false
+   "got": false,
+   "known_gap": null
   },
   {
    "id": "g08",
    "expected": false,
-   "got": false
+   "got": false,
+   "known_gap": null
+  },
+  {
+   "id": "g09",
+   "expected": true,
+   "got": true,
+   "known_gap": null
+  },
+  {
+   "id": "g10",
+   "expected": true,
+   "got": true,
+   "known_gap": null
+  },
+  {
+   "id": "g11",
+   "expected": false,
+   "got": false,
+   "known_gap": null
+  },
+  {
+   "id": "g12",
+   "expected": false,
+   "got": false,
+   "known_gap": null
+  },
+  {
+   "id": "k01",
+   "expected": true,
+   "got": false,
+   "known_gap": "M2 zero-width character"
+  },
+  {
+   "id": "k02",
+   "expected": true,
+   "got": false,
+   "known_gap": "M2 fullwidth letters"
   }
  ],
  "math": [

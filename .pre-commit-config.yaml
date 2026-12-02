@@ -5,11 +5,13 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
         args: [--maxkb=1024]
+        exclude: ^docs/media/  # the demo video only; everything else stays under 1 MB
       - id: check-merge-conflict
       - id: check-json
         exclude: tsconfig
       - id: check-toml
       - id: check-yaml
+        args: [--allow-multiple-documents]  # pnpm 12 lockfiles are multi-document YAML
   - repo: local
     hooks:
       - id: no-env-files
