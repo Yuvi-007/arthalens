@@ -1,5 +1,50 @@
 # PROGRESS
 
+## Session 2: Seed-first ingestion (2026-12-02)
+
+### Built (`pipelines/arthalens_pipelines/`)
+- **Entity master:** HDFC Bank `INE040A01034` and Bajaj Finserv `INE918I01026`, ISINs and NSE
+  listing dates from NSE's `EQUITY_L.csv`, with ISIN check-digit validation. BSE codes are left out
+  until verified from an exchange source.
+- **Bronze:** SHA-256-keyed upload to `{exchange}/{isin}/{fiscal_year}/{doc_type}/{sha256}.pdf`.
+  Refuses a file that doesn't match its hash and never overwrites different content.
+- **Silver:** Docling (OCR off, table model on, GPU), cached in `data/silver/` (gitignored) by
+  SHA-256. About 11 minutes for the 245 seed pages.
+- **Chunking:** one page and one top-left box per chunk; headings kept. Transcripts are split by
+  speaker from their two-column layout, with roles moderator, management or analyst.
+- **Normalizer:** amounts (Indian and Western grouping, bracketed negatives, rejects `79362,78`),
+  units to exact ₹ Crores, standalone versus consolidated, Indian fiscal periods.
+- **Gold:** 1,438 chunks in Postgres and Qdrant (`filings_v1`: dense `bge-small-en-v1.5` ONNX via
+  fastembed, plus BM25, fused with RRF). Every search is tenant-filtered. 13 hand-checked facts.
+- Citation format: `[doc_id:page:x0,y0,x1,y1]`, where `doc_id` is the first 16 hex of the SHA-256.
+
+### Verified
+- 136 pipeline tests and 166 API/database tests pass.
+- Re-run: 0 uploads, 0 chunks, 0 points, 0 facts in about 30 s; Qdrant point count equals
+  Postgres chunk count.
+- End to end, three real queries: hit -> citation -> database row -> exact S3 key -> presigned
+  range request -> PDF text under the box overlaps the chunk by at least 60%.
+- Facts: each value read from the rendered page image and cross-checked with the statement's own
+  arithmetic where possible. Each box re-reads its recorded text in a test.
+- Quantised ONNX versus full-precision bge-small: document vectors cosine 1.0000. On 5 queries,
+  top-1 agrees 4/5 and top-5 overlaps 21/25 (fastembed uses its own query prefix).
+
+### Findings
+- **The HDFC results PDF is a scan with an OCR text layer.** The layer has real errors: `79362,78`,
+  `19609.96` for 19509.96, letter O for zero. Chunk text inherits them, so facts are never taken
+  from text. Citations still point at the right cells.
+- **Retrieval ranking is weak without a reranker.** "Gross NPA ratio" ranks a news-release page
+  above the NPA table. "GNPA" and "Gross NPA" don't match by keyword, so abbreviation expansion is
+  needed.
+- The Qdrant API key travels over plain HTTP locally (port bound to 127.0.0.1); production needs TLS.
+
+### Not done
+- Automatic fact extraction from tables (only the 13 hand-checked facts so far).
+- Re-OCR of scanned pages, the reranker, Airflow DAGs, live scrapers and the UI.
+
+### Exact next task
+Session 3 plan approval (AI engine, reranker service, math sandbox, SEBI guardrails).
+
 ## Milestone 0.1: Ingestion role (2026-12-02)
 
 - Alembic `0002` grants `arthalens_ingest` select and insert on public documents, chunks and
@@ -58,7 +103,7 @@
 ## Open decisions
 1. **Audit anchor:** where to export the chain head (for example, S3 Object Lock).
 
-## Exact next task
+## Next task (superseded by Session 2)
 Seed-first ingestion on the 6 PDFs in `data/seed/` (gitignored), after plan approval:
 1. Pipelines connect as `arthalens_ingest`.
 2. Failing tests first: SHA-256 idempotency, Docling page and box in top-left PDF points, unit

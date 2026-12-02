@@ -60,6 +60,8 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **Run API:** `uv run python -m arthalens_api.main` from `apps/api` (port **8001**; 8000 belongs to another project)
 - **Backend Lint & Test:** `uv run ruff check . && uv run bandit -r apps/api && uv run pytest`
 - **DB Migrations:** `uv run alembic upgrade head`
+- **Pipelines Lint & Test:** `uv run bandit -r pipelines/arthalens_pipelines && uv run --directory pipelines pytest`
+- **Seed Ingestion (idempotent):** `uv run --directory pipelines python -m arthalens_pipelines.run` (core stack up; first run ~20 min, re-runs ~30 s)
 - **Frontend Check:** `pnpm --filter web tsc --noEmit && pnpm --filter web build`
 
 ### Git, Secrets & Progress Rules

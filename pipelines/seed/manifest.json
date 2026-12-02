@@ -1,0 +1,8 @@
+[
+  {"file": "hdfcbank_sep2026_results.pdf", "isin": "INE040A01034", "exchange": "NSE", "fiscal_year": "FY2027", "doc_type": "results", "published_on": "2026-10-17"},
+  {"file": "hdfcbank_oct2026_ppt.pdf", "isin": "INE040A01034", "exchange": "NSE", "fiscal_year": "FY2027", "doc_type": "investor_presentation", "published_on": "2026-10-17"},
+  {"file": "hdfcbank_oct2026_transcript.pdf", "isin": "INE040A01034", "exchange": "NSE", "fiscal_year": "FY2027", "doc_type": "concall_transcript", "published_on": "2026-10-23"},
+  {"file": "bajajfinserv_sep2026_results.pdf", "isin": "INE918I01026", "exchange": "NSE", "fiscal_year": "FY2027", "doc_type": "results", "published_on": "2026-11-03"},
+  {"file": "bajajfinserv_nov2026_ppt.pdf", "isin": "INE918I01026", "exchange": "NSE", "fiscal_year": "FY2027", "doc_type": "investor_presentation", "published_on": "2026-11-03"},
+  {"file": "bajajfinserv_nov2026_transcript.pdf", "isin": "INE918I01026", "exchange": "NSE", "fiscal_year": "FY2027", "doc_type": "concall_transcript", "published_on": "2026-11-10"}
+]

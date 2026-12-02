@@ -67,7 +67,7 @@ Retail Indian platforms summarize single companies, while global terminals (Alph
 ## 5. Must-Build Features (Scoped by Phase)
 
 ### Phase 1 — Core Wedge (Nifty Bank + Top 20 NBFCs)
-- [ ] **Seed-First Pipeline:** Ingest 3–5 real local PDFs in `/data/seed` (e.g., HDFC Bank & Bajaj Finance results + concall transcripts) through AWS S3 → Docling → Qdrant to verify end-to-end provenance before wiring live scrapers.
+- [x] **Seed-First Pipeline:** Ingest 3–5 real local PDFs in `/data/seed` (e.g., HDFC Bank & Bajaj Finance results + concall transcripts) through AWS S3 → Docling → Qdrant to verify end-to-end provenance before wiring live scrapers.
 - [ ] AWS S3 Bronze Lake + Dockerized Airflow ingestion DAG for last 8 quarters of filings, concalls, and investor presentations.
 - [ ] Docling table-aware parser + unit normalizer (₹ Crores, Standalone vs. Consolidated).
 - [ ] Hybrid Search (Qdrant Dense + BM25) + Cross-Encoder Reranker.

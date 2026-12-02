@@ -41,6 +41,18 @@ repos:
         entry: uv run pytest -q
         pass_filenames: false
         files: ^(apps/api|tests)/.*\.py$
+      - id: bandit-pipelines
+        name: bandit (pipelines)
+        language: system
+        entry: uv run bandit -q -r pipelines/arthalens_pipelines
+        pass_filenames: false
+        files: ^pipelines/.*\.py$
+      - id: pytest-pipelines
+        name: pytest (pipelines)
+        language: system
+        entry: uv run --directory pipelines pytest -q
+        pass_filenames: false
+        files: ^(pipelines/|apps/api/migrations/).*
       - id: tsc
         name: tsc
         language: system
