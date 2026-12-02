@@ -53,6 +53,18 @@ repos:
         entry: uv run --directory pipelines pytest -q
         pass_filenames: false
         files: ^(pipelines/|apps/api/migrations/).*
+      - id: bandit-reranker
+        name: bandit (reranker)
+        language: system
+        entry: uv run bandit -q -r services/reranker/arthalens_reranker
+        pass_filenames: false
+        files: ^services/reranker/.*\.py$
+      - id: pytest-reranker
+        name: pytest (reranker, no GPU)
+        language: system
+        entry: uv run --directory services/reranker pytest -q -m "not gpu"
+        pass_filenames: false
+        files: ^services/reranker/
       - id: tsc
         name: tsc
         language: system

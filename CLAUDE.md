@@ -62,6 +62,8 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **DB Migrations:** `uv run alembic upgrade head`
 - **Pipelines Lint & Test:** `uv run bandit -r pipelines/arthalens_pipelines && uv run --directory pipelines pytest`
 - **Seed Ingestion (idempotent):** `uv run --directory pipelines python -m arthalens_pipelines.run` (core stack up; first run ~20 min, re-runs ~30 s)
+- **Reranker (local GPU, optional):** `uv run --directory services/reranker python -m arthalens_reranker.app` (127.0.0.1:8002; off in the answer path, see PROGRESS.md)
+- **Evals:** `uv run python evals/run_retrieval_eval.py` and `uv run python evals/run_engine_eval.py`
 - **Frontend Check:** `pnpm --filter web tsc --noEmit && pnpm --filter web build`
 
 ### Git, Secrets & Progress Rules

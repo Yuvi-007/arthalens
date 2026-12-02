@@ -225,6 +225,60 @@
    ],
    "checked_by": "Read from the page image (2026-12-02)",
    "check": "Bajaj: (1-2) 43,415.65 - 34,811.80 = 8,603.85, plus associates 3.73."
+  },
+  {
+   "file": "hdfcbank_sep2026_results.pdf",
+   "page": 2,
+   "metric": "interest_earned",
+   "fiscal_period": "FY2026-Q2",
+   "basis": "standalone",
+   "unit": "INR_CRORE",
+   "value": "76690.70",
+   "text_layer": "76690.70",
+   "bbox": [
+    "380.16",
+    "184.32",
+    "409.99",
+    "189.20"
+   ],
+   "checked_by": "Read from the page image (2026-12-02)",
+   "check": "Prior-year comparative column (quarter ended 30.09.2025) of the Q2 FY27 statement; read from the page image."
+  },
+  {
+   "file": "hdfcbank_sep2026_results.pdf",
+   "page": 2,
+   "metric": "net_profit",
+   "fiscal_period": "FY2026-Q2",
+   "basis": "standalone",
+   "unit": "INR_CRORE",
+   "value": "18641.28",
+   "text_layer": "18641.28",
+   "bbox": [
+    "380.92",
+    "360.72",
+    "409.92",
+    "365.60"
+   ],
+   "checked_by": "Read from the page image (2026-12-02)",
+   "check": "Prior-year comparative column (quarter ended 30.09.2025) of the Q2 FY27 statement; read from the page image."
+  },
+  {
+   "file": "hdfcbank_sep2026_results.pdf",
+   "page": 2,
+   "metric": "gross_npa_ratio",
+   "fiscal_period": "FY2026-Q2",
+   "basis": "standalone",
+   "unit": "PERCENT",
+   "value": "1.24",
+   "text_layer": "1.24%",
+   "bbox": [
+    "392.68",
+    "478.02",
+    "412.70",
+    "483.05"
+   ],
+   "checked_by": "Read from the page image (2026-12-02)",
+   "check": "Prior-year comparative column (quarter ended 30.09.2025) of the Q2 FY27 statement; read from the page image."
   }
  ]
 }

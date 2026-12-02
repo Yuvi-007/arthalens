@@ -71,9 +71,9 @@ Retail Indian platforms summarize single companies, while global terminals (Alph
 - [ ] AWS S3 Bronze Lake + Dockerized Airflow ingestion DAG for last 8 quarters of filings, concalls, and investor presentations.
 - [ ] Docling table-aware parser + unit normalizer (₹ Crores, Standalone vs. Consolidated).
 - [ ] Hybrid Search (Qdrant Dense + BM25) + Cross-Encoder Reranker.
-- [ ] Deterministic SQL/Python Math Sandbox on Point-in-Time Gold tables.
+- [x] Deterministic SQL/Python Math Sandbox on Point-in-Time Gold tables.
 - [ ] Split-screen React UI with clickable `[doc_id:page:bbox]` PDF highlighting via S3 presigned URLs.
-- [ ] SEBI advice-blocking guardrail + immutable Audit Ledger.
+- [x] SEBI advice-blocking guardrail + immutable Audit Ledger.
 
 ### Phase 2 — Institutional Differentiation
 - [ ] Multi-company **Research Matrix Grid** (Rows = Companies, Columns = Custom Prompts) with live SSE cell streaming.
@@ -102,7 +102,7 @@ Do **NOT** build any of the following—they dilute focus and create legal/opera
 ## 7. Senior Full-Stack Pre-Build Engineering Checklist
 
 Before writing feature code, establish these foundations:
-1. **Monorepo Layout:** Separate `/apps/web` (React/TS), `/apps/api` (FastAPI), `/pipelines` (isolated ML/Airflow/Kafka/Docling), `/data/seed` (local test PDFs), `/evals` (Golden dataset + DeepEval), and `/infra` (Docker Compose, S3 IAM & CORS policies).
+1. **Monorepo Layout:** Separate `/apps/web` (React/TS), `/apps/api` (FastAPI), `/pipelines` (isolated ML/Airflow/Kafka/Docling), `/services/reranker` (local GPU cross-encoder, own PyTorch env), `/data/seed` (local test PDFs), `/evals` (Golden dataset + DeepEval), and `/infra` (Docker Compose, S3 IAM & CORS policies).
 2. **Environment & Secrets Management:** Strict `.env.example` with Pydantic `BaseSettings` validation at startup; least-privilege AWS IAM user scoped *only* to the `arthalens-bronze` S3 bucket (no root keys).
 3. **AWS S3 CORS & Range Requests:** Configure `infra/s3-cors.json` allowing `GET`/`HEAD` from `http://localhost:5173` (and production origins, set per environment) and exposing `Accept-Ranges` and `Content-Range` headers so `react-pdf` can stream 400-page DRHPs smoothly.
 4. **Runtime Isolation:** Run **Apache Airflow strictly inside Docker Compose** and keep heavy ML dependencies (`docling`, `pyannote.audio`) isolated in `/pipelines` so `/apps/api` stays lean. The BGE reranker runs as a small separate inference service, built with the retrieval layer.

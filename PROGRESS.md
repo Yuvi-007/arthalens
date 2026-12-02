@@ -1,5 +1,70 @@
 # PROGRESS
 
+## Session 3: AI engine (2026-12-02)
+
+### Built
+- **API** (`apps/api`, port 8001): `POST /v1/search` and `POST /v1/ask` (Server-Sent Events). HS256
+  bearer tokens; the tenant comes only from the verified token, and request bodies reject extra
+  fields. Every request writes `query`, `retrieval`, `sql_execution`, `response` and `guardrail`
+  events to `audit_ledger`; the response is audited before any sentence is sent.
+- **Retrieval:** glossary expansion of Indian banking abbreviations, then dense + BM25 with RRF
+  (fastembed ONNX, no PyTorch in the API), deterministic tie-breaking, tenant filter on every branch.
+- **Math sandbox:** allow-listed `yoy`, `qoq`, `change`, `difference`, `ratio`, `cagr` in exact Decimal
+  on `facts_as_of`. The LLM can only name an operation and facts; each result cites its inputs.
+- **SEBI guardrail:** deterministic rules on the question (before retrieval) and the answer (after
+  generation). Covers buy/sell/hold, targets, valuation verdicts, personal allocation, Hinglish,
+  letter-spacing tricks and instruction overrides.
+- **Fail-closed answers:** every sentence must cite given sources, and every number in it must appear
+  in those sources or equal a sandbox result exactly. Anything advice-like refuses the whole answer;
+  if nothing survives, the reply is "Not disclosed in indexed filings."
+- **LLM:** Gemini via `GEMINI_API_KEY` (`GEMINI_MODEL`, default `gemini-flash-latest`, unverified until
+  a key is added). Without a key, an extractive stand-in quotes passages verbatim.
+- **Reranker service** (`services/reranker`, `bge-reranker-base` on the RTX 3050, 127.0.0.1:8002).
+- 3 more hand-checked facts (prior-year Q2 FY26 column) so YoY can be computed: 16 in total.
+
+### Verified
+- 302 API/database tests, 142 pipeline tests, 9 reranker tests (including the real GPU model).
+  Ruff, Bandit and mypy clean. API coverage 92%.
+- Golden eval (`evals/golden.json`, 36 items):
+  - Retrieval, 24 questions: hybrid hit@1 0.417, hit@3 0.792, MRR 0.602;
+    + glossary 0.458 / 0.75 / 0.61; + reranker 0.417 / 0.583 / 0.54.
+    Abbreviation-only hit@1: 0.5 -> 0.75 with the glossary.
+  - Guardrail 100% (8), plus 33 unit cases including near-misses that must pass.
+  - Maths exact match 100% (4), on real facts, each with cited inputs.
+- Live: no token gives 401; advice question refused; unindexed company (Infosys) gives
+  "Not disclosed"; audit chain verifies after live traffic.
+
+### Decisions taken from evidence
+- **Reranker is off in the answer path.** Even after fixing two of my bugs (it was given the raw
+  query and no headings), `bge-reranker-base` lowers hit@3 from 0.79 to 0.58 on these OCR-heavy table
+  chunks. The service stays built and tested so a stronger model can be evaluated.
+- **Glossary on:** it helps abbreviation queries and is roughly neutral overall.
+- The eval set is small (24 retrieval questions). Treat these numbers as indicative, not final.
+
+### Corrections to earlier notes
+- `79362,78` in the HDFC results is a **typo in the printed PDF**, not an OCR error (confirmed at 4x
+  zoom). The OCR error is `19609.96` for 19509.96.
+
+### Architecture audit (agent-architecture-audit)
+- No hidden repair or retry LLM passes, no conversation memory; two LLM calls, both in
+  `engine/answer.py`. Sandbox use is enforced in code by the number check, not just the prompt.
+- **High:** company scope is not enforced. A cited passage about the wrong company passes validation
+  if it has no numbers. The stand-in was fixed (it answered an Infosys question with a Bajaj slide);
+  a real LLM could still do this.
+- **Medium:** the number check is lexical. A number present in the cited passage but attached to a
+  different metric passes.
+- **Medium:** passages reach the LLM verbatim, so text inside a filing could try to steer it. Mitigated
+  by JSON output, the citation and number checks and the answer guardrail; not eliminated.
+- **Low:** the extractive stand-in proves the plumbing, not answer quality.
+
+### Not done
+- Live Gemini run (no key yet); Langfuse tracing and masking (nothing is traced); Redis rate limits;
+  the UI; Airflow and live ingestion.
+
+### Exact next task
+Session 4: add `GEMINI_API_KEY` and run the golden questions end to end; enforce company scope
+(question entities -> filter hits by ISIN); evaluate a stronger reranker; then the split-screen UI.
+
 ## Session 2: Seed-first ingestion (2026-12-02)
 
 ### Built (`pipelines/arthalens_pipelines/`)

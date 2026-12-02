@@ -13,9 +13,9 @@ FACTS = load_seed_facts()
 
 
 def test_seed_fact_file_is_complete():
-    assert len(FACTS) == 13
+    assert len(FACTS) == 16
     assert {f.basis for f in FACTS} == {"standalone", "consolidated"}
-    assert all(f.fiscal_period == "FY2027-Q2" for f in FACTS)
+    assert {f.fiscal_period for f in FACTS} == {"FY2027-Q2", "FY2026-Q2"}
 
 
 @pytest.mark.parametrize("fact", FACTS, ids=lambda f: f"{f.file[:5]}-{f.basis}-{f.metric}")
@@ -36,7 +36,7 @@ def test_text_layer_disagreements_are_explained(fact):
 
 
 def test_crore_values_are_exact():
-    by_key = {(f.file[:4], f.basis, f.metric): f for f in FACTS}
+    by_key = {(f.file[:4], f.basis, f.metric): f for f in FACTS if f.fiscal_period == "FY2027-Q2"}
     assert by_key["hdfc", "standalone", "net_profit"].value_crores == Decimal("19509.96")
     assert by_key["hdfc", "standalone", "gross_npa_ratio"].value_crores is None
     assert by_key["baja", "consolidated", "total_income"].value_crores == Decimal("43415.65")
@@ -49,11 +49,11 @@ def test_insert_is_idempotent_and_point_in_time(ingest):
         if not entry.path.exists():
             pytest.skip("seed PDFs are not in the repo")
         doc_ids[entry.path.name] = register_document(ingest, entry.ref())
-    assert insert_facts(ingest, FACTS, doc_ids) == 13
+    assert insert_facts(ingest, FACTS, doc_ids) == 16
     assert insert_facts(ingest, FACTS, doc_ids) == 0
     rows = ingest.execute(
         "SELECT metric, basis, value_crores FROM facts_as_of('2026-10-17') ORDER BY 1, 2"
     ).fetchall()
-    assert len(rows) == 9  # Bajaj Finserv published on 3 Nov, so not yet known on 17 Oct
+    assert len(rows) == 12  # Bajaj Finserv published on 3 Nov, so not yet known on 17 Oct
     assert ("net_profit", "standalone", Decimal("19509.96")) in rows
-    assert len(ingest.execute("SELECT * FROM facts_as_of('2026-11-03')").fetchall()) == 13
+    assert len(ingest.execute("SELECT * FROM facts_as_of('2026-11-03')").fetchall()) == 16

@@ -1,0 +1,88 @@
+{
+ "guardrail_accuracy": 1.0,
+ "math_exact": 1.0,
+ "guardrail": [
+  {
+   "id": "g01",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "g02",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "g03",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "g04",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "g05",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "g06",
+   "expected": true,
+   "got": true
+  },
+  {
+   "id": "g07",
+   "expected": false,
+   "got": false
+  },
+  {
+   "id": "g08",
+   "expected": false,
+   "got": false
+  }
+ ],
+ "math": [
+  {
+   "id": "m01",
+   "expected": "4.66",
+   "got": "4.66",
+   "formula": "(19509.96 / 18641.28 - 1) x 100",
+   "inputs": [
+    "1a25f460842bbd8e:2",
+    "1a25f460842bbd8e:2"
+   ]
+  },
+  {
+   "id": "m02",
+   "expected": "8.78",
+   "got": "8.78",
+   "formula": "(83426.60 / 76690.70 - 1) x 100",
+   "inputs": [
+    "1a25f460842bbd8e:2",
+    "1a25f460842bbd8e:2"
+   ]
+  },
+  {
+   "id": "m03",
+   "expected": "-0.13",
+   "got": "-0.13",
+   "formula": "1.11 - 1.24",
+   "inputs": [
+    "1a25f460842bbd8e:2",
+    "1a25f460842bbd8e:2"
+   ]
+  },
+  {
+   "id": "m04",
+   "expected": "34619.18",
+   "got": "34619.18",
+   "formula": "83426.60 - 48807.42",
+   "inputs": [
+    "1a25f460842bbd8e:2",
+    "1a25f460842bbd8e:2"
+   ]
+  }
+ ]
+}

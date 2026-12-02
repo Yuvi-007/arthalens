@@ -36,6 +36,17 @@ class Settings(BaseSettings):
     arthalens_app_password: SecretStr = SecretStr("")  # the API's role
     arthalens_ingest_password: SecretStr = SecretStr("")  # pipelines: public data only
 
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_api_key: SecretStr = SecretStr("")
+    qdrant_collection: str = "filings_v1"
+    reranker_url: str = "http://127.0.0.1:8002"
+
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-flash-latest"
+
+    # HS256 signing key for API tokens; tenant_id comes only from a verified token.
+    jwt_secret: SecretStr = SecretStr("")
+
     @field_validator("langfuse_public_key", "aws_access_key_id", "s3_endpoint_url")
     @classmethod
     def strip(cls, value: str) -> str:

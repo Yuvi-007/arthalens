@@ -1,28 +1,160 @@
+import inspect
+import json
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from datetime import date
+from typing import Annotated, Any
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, Field
+from sse_starlette.sse import EventSourceResponse
 
+from arthalens_api.auth import AuthError, Principal, verify_token
 from arthalens_api.config import Settings
+from arthalens_api.engine.answer import chunk_citation
 from arthalens_api.tracing import create_langfuse
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+@dataclass
+class Services:
+    retriever: Any
+    engine: Any
+    audit: Any
+    llm_name: str
+    close: Any = None
+
+
+class SearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=1, max_length=1000)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=1000)
+    as_of: date | None = None
+
+
+async def build_services(settings: Settings) -> Services:
+    """Real wiring: asyncpg pool as arthalens_app, Qdrant, sandbox, Gemini or the stand-in."""
+    import asyncpg
+
+    from arthalens_api.audit import AuditWriter, fact_catalog
+    from arthalens_api.engine.answer import AnswerEngine
+    from arthalens_api.engine.facts import PostgresFacts
+    from arthalens_api.engine.llm import ExtractiveLLM, GeminiLLM
+    from arthalens_api.engine.retrieval import Retriever
+    from arthalens_api.engine.sandbox import Sandbox
+
+    pool = await asyncpg.create_pool(
+        host=settings.postgres_host,
+        port=settings.postgres_port,
+        user="arthalens_app",
+        password=settings.arthalens_app_password.get_secret_value(),
+        database=settings.postgres_db,
+        min_size=1,
+        max_size=5,
+    )
+    key = settings.gemini_api_key.get_secret_value()
+    llm: Any = GeminiLLM(key, settings.gemini_model) if key else ExtractiveLLM()
+    retriever = Retriever.from_settings(settings)
+    audit = AuditWriter(pool.acquire)
+    engine = AnswerEngine(retriever, Sandbox(PostgresFacts(pool)), llm, fact_catalog(pool), audit)
+    return Services(retriever, engine, audit, llm.name, close=pool.close)
+
+
+def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
     settings = settings or Settings()
+    bearer = HTTPBearer(auto_error=False)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.langfuse = create_langfuse(settings)
+        if app.state.services is None:
+            app.state.services = await build_services(settings)
         yield
+        close = app.state.services.close
+        if close is not None:
+            await close()
         if app.state.langfuse is not None:
             app.state.langfuse.shutdown()
 
     app = FastAPI(title="ArthaLens API", lifespan=lifespan)
+    app.state.services = services
+
+    def principal(
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    ) -> Principal:
+        if credentials is None:
+            raise HTTPException(401, "missing bearer token")
+        try:
+            return verify_token(credentials.credentials, settings.jwt_secret.get_secret_value())
+        except AuthError as error:
+            raise HTTPException(401, str(error)) from error
+
+    async def record(request: Request, event: dict[str, Any]) -> None:
+        result = request.app.state.services.audit(event)
+        if inspect.isawaitable(result):
+            await result
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.post("/v1/search")
+    async def search(
+        body: SearchRequest, request: Request, who: Annotated[Principal, Depends(principal)]
+    ) -> dict[str, Any]:
+        import asyncio
+
+        request_id = uuid.uuid4()
+        base = {"request_id": request_id, "tenant_id": who.tenant_id, "actor": who.subject}
+        await record(request, base | {"event_type": "query", "payload": {"search": body.query}})
+        result = await asyncio.to_thread(
+            request.app.state.services.retriever.search, body.query, who.tenant_id, body.limit
+        )
+        hits = [
+            {
+                "citation": chunk_citation(h),
+                "text": h["text"],
+                "doc_type": h.get("doc_type"),
+                "isin": h.get("isin"),
+                "page": h["page"],
+                "s3_key": h.get("s3_key"),
+            }
+            for h in result.hits
+        ]
+        await record(
+            request,
+            base
+            | {"event_type": "retrieval", "payload": {"chunks": [h["citation"] for h in hits]}},
+        )
+        return {
+            "request_id": str(request_id),
+            "hits": hits,
+            "reranked": result.reranked,
+            "expanded_query": result.expanded_query,
+        }
+
+    @app.post("/v1/ask")
+    async def ask(
+        body: AskRequest, request: Request, who: Annotated[Principal, Depends(principal)]
+    ) -> EventSourceResponse:
+        engine = request.app.state.services.engine
+        as_of = body.as_of or date.today()
+
+        async def stream() -> AsyncIterator[dict[str, str]]:
+            async for event in engine.answer(
+                body.question, who.tenant_id, as_of, uuid.uuid4(), actor=who.subject
+            ):
+                yield {"event": event["type"], "data": json.dumps(event, default=str)}
+
+        return EventSourceResponse(stream())
 
     return app
 
