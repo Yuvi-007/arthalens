@@ -26,12 +26,18 @@ class Services:
     audit: Any
     llm_name: str
     close: Any = None
+    documents: Any = None  # DocumentLinks
 
 
 class SearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field(min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=20)
+
+
+class DevTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tenant_id: uuid.UUID | None = None
 
 
 class AskRequest(BaseModel):
@@ -69,7 +75,11 @@ async def build_services(settings: Settings) -> Services:
     engine = AnswerEngine(
         retriever, Sandbox(PostgresFacts(pool)), llm, fact_catalog(pool), audit, resolver
     )
-    return Services(retriever, engine, audit, llm.name, close=pool.close)
+    from arthalens_api.documents import DocumentLinks
+    from arthalens_api.storage import create_s3_client
+
+    links = DocumentLinks(pool.acquire, create_s3_client(settings), settings.s3_bucket)
+    return Services(retriever, engine, audit, llm.name, close=pool.close, documents=links)
 
 
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
@@ -144,6 +154,52 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             "reranked": result.reranked,
             "expanded_query": result.expanded_query,
         }
+
+    @app.get("/v1/documents/{doc_id}/url")
+    async def document_url(
+        doc_id: str, request: Request, who: Annotated[Principal, Depends(principal)]
+    ) -> dict[str, Any]:
+        try:
+            link = await request.app.state.services.documents.presign(doc_id, who.tenant_id)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        if link is None:  # invisible to this tenant and missing look the same
+            raise HTTPException(404, "document not found")
+        await record(
+            request,
+            {
+                "request_id": uuid.uuid4(),
+                "tenant_id": who.tenant_id,
+                "actor": who.subject,
+                "event_type": "retrieval",
+                "payload": {"document": link.doc_id, "presigned": True},
+            },
+        )
+        return {
+            "doc_id": link.doc_id,
+            "url": link.url,
+            "expires_in": link.expires_in,
+            "company": link.company,
+            "doc_type": link.doc_type,
+            "fiscal_year": link.fiscal_year,
+        }
+
+    if settings.app_env == "dev":
+
+        @app.post("/v1/dev/token")
+        def dev_token(body: DevTokenRequest) -> dict[str, str]:
+            """Local development only: never registered unless APP_ENV=dev."""
+            import time
+
+            import jwt
+
+            claims: dict[str, Any] = {"sub": "dev-user", "exp": int(time.time()) + 3600}
+            if body.tenant_id:
+                claims["tenant_id"] = str(body.tenant_id)
+            secret = settings.jwt_secret.get_secret_value()
+            if len(secret) < 32:
+                raise HTTPException(503, "JWT_SECRET is not configured")
+            return {"token": jwt.encode(claims, secret, algorithm="HS256")}
 
     @app.post("/v1/ask")
     async def ask(

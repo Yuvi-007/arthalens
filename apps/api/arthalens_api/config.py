@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -11,6 +11,8 @@ class Settings(BaseSettings):
         env_file=Path(__file__).resolve().parents[3] / ".env", extra="ignore"
     )
 
+    # "dev" enables the local sign-in token endpoint. Anything else (the default) disables it.
+    app_env: Literal["dev", "production"] = "production"
     api_host: str = "127.0.0.1"
     api_port: int = 8001
 

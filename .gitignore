@@ -22,3 +22,6 @@ data/seed/*
 .claude/skills/vercel-react-best-practices/
 data/silver/
 data/reference/
+test-results/
+playwright-report/
+apps/web/test-results/

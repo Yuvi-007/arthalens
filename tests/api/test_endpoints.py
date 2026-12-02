@@ -113,3 +113,70 @@ def test_ask_accepts_point_in_time_date(services):
         "/v1/ask", json={"question": "GNPA?", "as_of": "2026-10-20"}, headers=auth()
     )
     assert str(services.engine.calls[0][2]) == "2026-10-20"
+
+
+class FakeLinks:
+    def __init__(self, link=None, error=None):
+        self.link, self.error, self.calls = link, error, []
+
+    async def presign(self, doc_id, tenant):
+        self.calls.append((doc_id, tenant))
+        if self.error:
+            raise self.error
+        return self.link
+
+
+def with_links(services, links, env="production"):
+    services.documents = links
+    settings = Settings(_env_file=None, jwt_secret=SECRET, app_env=env)
+    return TestClient(create_app(settings, services))
+
+
+def test_document_url_requires_token(services):
+    assert with_links(services, FakeLinks()).get(f"/v1/documents/{SHA[:16]}/url").status_code == 401
+
+
+def test_document_url_uses_token_tenant_and_is_audited(services):
+    from arthalens_api.documents import DocumentLink
+
+    log, tenant = [], uuid.uuid4()
+    services.audit = log.append
+    links = FakeLinks(DocumentLink(SHA, "https://s3.test/x.pdf?sig=1", 300, "HDFC Bank", "results", "FY2027"))
+    r = with_links(services, links).get(f"/v1/documents/{SHA[:16]}/url",
+                                        headers=auth(tenant_id=str(tenant)))
+    assert r.status_code == 200
+    assert r.json() == {"doc_id": SHA, "url": "https://s3.test/x.pdf?sig=1", "expires_in": 300,
+                        "company": "HDFC Bank", "doc_type": "results", "fiscal_year": "FY2027"}
+    assert links.calls == [(SHA[:16], tenant)]
+    assert log[0]["event_type"] == "retrieval" and log[0]["payload"]["document"] == SHA
+
+
+def test_invisible_document_is_404(services):
+    r = with_links(services, FakeLinks()).get(f"/v1/documents/{SHA[:16]}/url", headers=auth())
+    assert r.status_code == 404
+
+
+def test_malformed_doc_id_is_422(services):
+    r = with_links(services, FakeLinks(error=ValueError("bad"))).get(
+        "/v1/documents/NOT-HEX/url", headers=auth())
+    assert r.status_code == 422
+
+
+def test_dev_token_endpoint_absent_outside_dev(services):
+    assert with_links(services, FakeLinks()).post("/v1/dev/token", json={}).status_code == 404
+
+
+def test_dev_token_in_dev_mode_is_short_lived_and_valid(services):
+    from arthalens_api.auth import verify_token
+
+    tenant = str(uuid.uuid4())
+    r = with_links(services, FakeLinks(), env="dev").post("/v1/dev/token", json={"tenant_id": tenant})
+    assert r.status_code == 200
+    principal = verify_token(r.json()["token"], SECRET)
+    assert principal.subject == "dev-user" and str(principal.tenant_id) == tenant
+    claims = jwt.decode(r.json()["token"], SECRET, algorithms=["HS256"])
+    assert claims["exp"] - time.time() <= 3600
+
+
+def test_app_env_defaults_to_production():
+    assert Settings(_env_file=None).app_env == "production"

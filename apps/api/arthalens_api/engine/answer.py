@@ -324,16 +324,23 @@ class AnswerEngine:
                 continue
             allowed: set[str] = set()
             citations: list[str] = []
+            computed: list[str] = []
             for source in sources:
                 if source in passages:
                     allowed |= numbers_in(passages[source]["text"])
                     citations.append(chunk_citation(passages[source]))
                 else:
-                    shown = maths[source].display
-                    allowed |= {shown, shown.lstrip("-")}
-                    citations.extend(math_citations(maths[source]))
+                    result = maths[source]
+                    allowed |= {result.display, result.display.lstrip("-")}
+                    citations.extend(math_citations(result))
+                    computed.append(
+                        f"{result.op}: {result.formula} = {result.display} {result.unit}"
+                    )
             if not numbers_in(text) <= allowed:
                 dropped += 1
                 continue
-            kept.append({"text": text, "citations": list(dict.fromkeys(citations))})
+            checked: dict[str, Any] = {"text": text, "citations": list(dict.fromkeys(citations))}
+            if computed:
+                checked["computed"] = computed  # shown in the UI as "computed by sandbox"
+            kept.append(checked)
         return kept, dropped

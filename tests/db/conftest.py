@@ -48,6 +48,12 @@ class Db:
     def ingest(self):
         return self.connect("arthalens_ingest")
 
+    @asynccontextmanager
+    async def app_with_context(self):
+        """Like a pool acquire: the caller sets app.tenant_id itself, per transaction."""
+        async with self.connect("arthalens_app") as conn:
+            yield conn
+
     def owner(self):
         return self.connect("arthalens_owner")
 

@@ -1,1 +1,113 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1116;
+  --surface: #161a22;
+  --surface-2: #1c212b;
+  --line: rgb(255 255 255 / 0.1);
+  --ink: #e6e8ec;
+  --ink-muted: #8b93a3;
+  --amber: #f2b44b;
+  --amber-ink: #f2b44b;
+  --amber-fill: rgb(242 180 75 / 0.16);
+  --emerald: #3fb68b;
+  --crimson: #e5484d;
+  --focus: #f2b44b;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --surface-2: #f1f1ec;
+  --line: rgb(20 23 28 / 0.1);
+  --ink: #14171c;
+  --ink-muted: #5b6270;
+  --amber: #e0a12f;
+  --amber-ink: #9a6400;
+  --amber-fill: rgb(224 161 47 / 0.2);
+  --emerald: #1f7a5a;
+  --crimson: #c62f35;
+  --focus: #9a6400;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  /* In the base layer so utilities such as outline-none can still override it. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  z-index: 50;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* The one orchestrated moment: the amber box traces in when a citation opens. */
+@keyframes trace {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.highlight {
+  position: absolute;
+  border: 2px solid var(--amber);
+  background: var(--amber-fill);
+  border-radius: 3px;
+  box-shadow: 0 0 0 4px rgb(242 180 75 / 0.12);
+  animation: trace 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .highlight {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

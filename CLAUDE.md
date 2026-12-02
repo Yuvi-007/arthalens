@@ -66,6 +66,8 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **Company reference list (once):** download NSE's `EQUITY_L.csv` to `data/reference/` (gitignored); without it, unindexed companies are not detected
 - **Live answer eval (needs GEMINI_API_KEY):** `uv run python evals/run_answer_eval.py`
 - **Evals:** `uv run python evals/run_retrieval_eval.py` and `uv run python evals/run_engine_eval.py`
+- **Web dev server:** `pnpm --filter web dev` (http://localhost:5173; needs the API with `APP_ENV=dev` for the local sign-in token)
+- **Web unit + E2E:** `pnpm --filter web test` and `pnpm --filter web e2e` (live stack running; uses installed Chrome)
 - **Frontend Check:** `pnpm --filter web tsc --noEmit && pnpm --filter web build`
 
 ### Git, Secrets & Progress Rules

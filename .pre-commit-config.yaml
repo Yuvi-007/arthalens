@@ -65,6 +65,12 @@ repos:
         entry: uv run --directory services/reranker pytest -q -m "not gpu"
         pass_filenames: false
         files: ^services/reranker/
+      - id: vitest
+        name: vitest (web)
+        language: system
+        entry: pnpm --filter web test
+        pass_filenames: false
+        files: ^apps/web/
       - id: tsc
         name: tsc
         language: system

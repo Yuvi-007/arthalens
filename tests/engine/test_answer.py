@@ -288,3 +288,12 @@ async def test_plan_prompt_states_each_operation_contract():
         "same fiscal_period",
     ]:
         assert contract in plan
+
+
+async def test_sentences_built_on_sandbox_results_carry_the_formula():
+    llm = FakeLLM([{"text": "Standalone net profit grew 4.66% year on year.", "sources": ["M1"]},
+                   {"text": "Gross NPA ratio was 1.11%.", "sources": ["C1"]}],
+                  math=[{"op": "yoy", "refs": [REF.__dict__]}])
+    _, sentences = await run(engine(llm))
+    assert sentences[0]["computed"] == ["yoy: (19509.96 / 18641.28 - 1) x 100 = 4.66 percent"]
+    assert "computed" not in sentences[1]

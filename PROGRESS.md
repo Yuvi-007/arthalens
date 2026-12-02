@@ -1,5 +1,48 @@
 # PROGRESS
 
+## Session 4: Split-screen UI (2026-12-02)
+
+### Built
+- **Web app** (`apps/web`, React 19 + Vite + Tailwind 4): question bar (`Ctrl/Cmd+K`), answers
+  streamed sentence by sentence, citation chips such as `HDFC Bank Results FY27:p21`, sandbox formulas
+  under computed sentences, and explicit states for refused and not-disclosed answers (with the reason).
+- **PDF viewer** (`react-pdf`, lazy-loaded): range-request loading from the presigned link, jumps to the
+  cited page, centres it, and draws the amber box from the top-left PDF-point bbox at any zoom. Only
+  pages near the view are rendered. `J`/`K` cycle citations, `Esc` closes. On tablet it is a drawer.
+- **Design:** Geist + JetBrains Mono (tabular figures), obsidian dark and paper light themes, amber only
+  for citations, crimson only for refusals. Visible focus, skip link, reduced motion respected.
+- **API:** `GET /v1/documents/{doc_id}/url` returns a 5-minute presigned link plus company, type and
+  fiscal year. The lookup runs under the caller's tenant (RLS), so an invisible document is a 404 and
+  nothing is signed; access is audited. `POST /v1/dev/token` exists only when `APP_ENV=dev` (the default
+  is `production`).
+
+### Verified
+- Vitest 19 (citation parsing, box scaling at any zoom, SSE parsing including CRLF split across chunks).
+- Playwright 8 tests x desktop (1440x900) and tablet (834x1112), 24/24 over 3 repeats: box inside the
+  cited page and in view, page rendered, PDF fetched with HTTP 206 range requests, Esc/J, refusal,
+  unindexed company, Ctrl+K.
+- Screenshots reviewed: `docs/screenshots/`.
+- Backend: 346 API/database tests, 142 pipeline, 8 reranker (non-GPU). Ruff, Bandit, mypy clean.
+
+### Problems found while verifying (fixed)
+- Scanned pages rendered blank: pdf.js needs its JPEG 2000/JBIG2 WebAssembly decoders served. A small
+  Vite plugin now serves them in dev and copies them into the build.
+- The box landed above the view: offsets were measured against the wrong parent.
+- Range requests happened only by chance (the full download often finished first); the viewer now loads
+  by ranges only.
+- E2E flakiness from parallel runs hitting Gemini's free-tier rate limit (audit log showed 3
+  `ClientError`s); the suite now runs serially with one retry. The app itself failed closed correctly.
+- My `.env` append landed on the same line as your last entry (no trailing newline); repaired without
+  printing values, and the Gemini key was confirmed intact.
+
+### Known limits
+- The Vite dev server serves project files to localhost (normal for Vite); use only for development.
+- Zooming does not scroll horizontally to keep the box in view.
+- Initial JS 231 KB; the viewer chunk (pdf.js) 649 KB loads on the first citation.
+
+### Exact next task
+Session 5 plan approval (Research Matrix + formula-native `.xlsx` export).
+
 ## Session 3.1: Live Gemini eval and company scoping (2026-12-02)
 
 ### Gemini model

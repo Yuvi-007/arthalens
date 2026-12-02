@@ -1,5 +1,7 @@
 # ArthaLens — Institutional AI Financial Intelligence for Indian Capital Markets
 
+![Clicking a citation opens the filing page with the cited paragraph highlighted](docs/screenshots/citation-highlight-desktop.png)
+
 > **An India-native AlphaSense:** Citation-grounded market intelligence, multi-company Research Matrix extraction, and deterministic financial analysis across NSE/BSE filings, SEBI DRHPs, RBI circulars, and earnings call transcripts.
 
 ---
@@ -72,7 +74,7 @@ Retail Indian platforms summarize single companies, while global terminals (Alph
 - [ ] Docling table-aware parser + unit normalizer (₹ Crores, Standalone vs. Consolidated).
 - [ ] Hybrid Search (Qdrant Dense + BM25) + Cross-Encoder Reranker.
 - [x] Deterministic SQL/Python Math Sandbox on Point-in-Time Gold tables.
-- [ ] Split-screen React UI with clickable `[doc_id:page:bbox]` PDF highlighting via S3 presigned URLs.
+- [x] Split-screen React UI with clickable `[doc_id:page:bbox]` PDF highlighting via S3 presigned URLs.
 - [x] SEBI advice-blocking guardrail + immutable Audit Ledger.
 
 ### Phase 2 — Institutional Differentiation
