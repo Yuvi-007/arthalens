@@ -78,8 +78,8 @@ Retail Indian platforms summarize single companies, while global terminals (Alph
 - [x] SEBI advice-blocking guardrail + immutable Audit Ledger.
 
 ### Phase 2 — Institutional Differentiation
-- [ ] Multi-company **Research Matrix Grid** (Rows = Companies, Columns = Custom Prompts) with live SSE cell streaming.
-- [ ] Formula-native **`.xlsx` Excel Export** (live `=SUM()`, YoY formulas, and source citation links).
+- [x] Multi-company **Research Matrix Grid** (Rows = Companies, Columns = Custom Prompts) with live SSE cell streaming.
+- [ ] Formula-native **`.xlsx` Excel Export** (live `=SUM()`, YoY formulas, and source citation links). *YoY/change formulas, ₹ Cr formats, citation links, Sources and Audit sheets are done; `=SUM()` totals are not (summing figures across different companies isn't meaningful yet).*
 - [ ] Groq Whisper + `pyannote.audio` pipeline for real-time concall transcription & speaker diarization.
 - [ ] Redis Semantic Cache + Model Tiering (fast models for routing/extraction, frontier models for synthesis).
 

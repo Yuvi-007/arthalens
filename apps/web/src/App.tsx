@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Answer, type Done, type Sentence } from "./components/Answer";
-import { ask, type DocLink, devToken, docLink, shortLabel } from "./lib/api";
+import { Matrix } from "./components/Matrix";
+import { ask, type Company, companies as loadCompanies, type DocLink, devToken, docLink, shortLabel } from "./lib/api";
 import { parseCitation } from "./lib/citation";
 
 const EXAMPLES = [
@@ -29,6 +30,9 @@ export function App() {
   const [active, setActive] = useState<string | null>(null);
   const [viewerError, setViewerError] = useState<string | null>(null);
   const [theme, setTheme] = useState(initialTheme);
+  const [mode, setMode] = useState<"ask" | "matrix">("ask");
+  const [companyList, setCompanyList] = useState<Company[]>([]);
+  const [matrixCitations, setMatrixCitations] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -45,7 +49,12 @@ export function App() {
     devToken().then(setToken, (e: Error) => setAuthError(e.message));
   }, []);
 
-  const citations = useMemo(() => [...new Set(sentences.flatMap((s) => s.citations))], [sentences]);
+  const askCitations = useMemo(() => [...new Set(sentences.flatMap((s) => s.citations))], [sentences]);
+  const citations = mode === "matrix" ? matrixCitations : askCitations;
+
+  useEffect(() => {
+    if (token) loadCompanies(token).then(setCompanyList, () => setCompanyList([]));
+  }, [token]);
   const activeCitation = active ? parseCitation(active) : null;
   const activeLink = activeCitation ? links[activeCitation.docId] : undefined;
 
@@ -108,6 +117,22 @@ export function App() {
     [token],
   );
 
+  // Excel exports link to /?cite=[doc:page:bbox]: open that citation once signed in.
+  useEffect(() => {
+    if (!token) return;
+    const raw = new URLSearchParams(window.location.search).get("cite");
+    if (raw && parseCitation(raw)) open(raw);
+  }, [token, open]);
+
+  const collectMatrixCitations = useCallback(
+    (raws: string[]) => {
+      if (!raws.length) return;
+      setMatrixCitations((prev) => [...new Set([...prev, ...raws])]);
+      prefetch(raws);
+    },
+    [prefetch],
+  );
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -142,6 +167,22 @@ export function App() {
       <header className="flex h-12 shrink-0 items-center gap-4 border-b border-[var(--line)] px-5">
         <span className="text-[15px] font-semibold tracking-tight">ArthaLens</span>
         <span className="hidden text-sm text-[var(--ink-muted)] sm:inline">HDFC Bank and Bajaj Finserv filings, Q2 FY27</span>
+        <nav aria-label="Workspace" className="flex gap-1 rounded border border-[var(--line)] p-0.5 text-sm">
+          {(["ask", "matrix"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              onClick={() => {
+                setMode(m);
+                setActive(null);
+              }}
+              className={`rounded px-3 py-1 ${mode === m ? "bg-[var(--surface-2)] text-[var(--ink)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
+            >
+              {m === "ask" ? "Question" : "Matrix"}
+            </button>
+          ))}
+        </nav>
         <span className="flex-1" />
         <kbd className="num hidden text-xs text-[var(--ink-muted)] md:inline">Ctrl K to ask · J/K citations · Esc close</kbd>
         <button
@@ -157,8 +198,22 @@ export function App() {
       <div className="flex min-h-0 flex-1">
         <main
           id="answer"
-          className={`min-h-0 overflow-auto px-6 py-6 lg:px-10 ${viewerOpen ? "w-full lg:w-[42%] lg:border-r lg:border-[var(--line)]" : "w-full"}`}
+          className={`min-h-0 overflow-auto px-6 py-6 lg:px-10 ${viewerOpen ? `w-full ${mode === "matrix" ? "lg:w-[55%]" : "lg:w-[42%]"} lg:border-r lg:border-[var(--line)]` : "w-full"}`}
         >
+          {mode === "matrix" ? (
+            token ? (
+              <Matrix
+                token={token}
+                companies={companyList}
+                links={links}
+                active={active}
+                onCite={open}
+                onCitations={collectMatrixCitations}
+              />
+            ) : (
+              <p className="text-sm text-[var(--crimson)]">{authError ?? "Signing in…"}</p>
+            )
+          ) : (
           <div className="mx-auto max-w-[68ch]">
             <form
               onSubmit={(e) => {
@@ -219,10 +274,11 @@ export function App() {
               </section>
             )}
           </div>
+          )}
         </main>
 
         {viewerOpen && activeCitation ? (
-          <aside className="fixed top-12 bottom-0 right-0 z-20 w-full border-l border-[var(--line)] shadow-2xl sm:w-[88%] lg:static lg:inset-auto lg:z-auto lg:w-[58%] lg:shadow-none">
+          <aside className={`fixed top-12 bottom-0 right-0 z-20 w-full border-l border-[var(--line)] shadow-2xl sm:w-[88%] lg:static lg:inset-auto lg:z-auto lg:shadow-none ${mode === "matrix" ? "lg:w-[45%]" : "lg:w-[58%]"}`}>
             {activeLink ? (
               <Suspense fallback={<div className="h-full bg-[var(--surface)]" />}>
               <PdfViewer

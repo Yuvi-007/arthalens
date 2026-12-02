@@ -291,9 +291,39 @@ async def test_plan_prompt_states_each_operation_contract():
 
 
 async def test_sentences_built_on_sandbox_results_carry_the_formula():
-    llm = FakeLLM([{"text": "Standalone net profit grew 4.66% year on year.", "sources": ["M1"]},
-                   {"text": "Gross NPA ratio was 1.11%.", "sources": ["C1"]}],
-                  math=[{"op": "yoy", "refs": [REF.__dict__]}])
+    llm = FakeLLM(
+        [
+            {"text": "Standalone net profit grew 4.66% year on year.", "sources": ["M1"]},
+            {"text": "Gross NPA ratio was 1.11%.", "sources": ["C1"]},
+        ],
+        math=[{"op": "yoy", "refs": [REF.__dict__]}],
+    )
     _, sentences = await run(engine(llm))
     assert sentences[0]["computed"] == ["yoy: (19509.96 / 18641.28 - 1) x 100 = 4.66 percent"]
     assert "computed" not in sentences[1]
+
+
+async def test_forced_scope_overrides_the_question_and_skips_unindexed_check():
+    llm = FakeLLM(
+        [
+            {"text": "Gross NPA ratio was 1.11%.", "sources": ["C1"]},
+            {"text": "Combined ratio was 104.5% this quarter.", "sources": ["C3"]},
+        ]
+    )
+    eng = scoped(llm)
+    events, sentences = await run_forced(
+        eng, "Compare with Infosys: gross NPA ratio?", {"INE040A01034"}
+    )
+    assert eng.retriever.calls[0][2] == {"INE040A01034"}
+    assert [s["text"] for s in sentences] == ["Gross NPA ratio was 1.11%."]
+    assert events[-1]["status"] == "answered"
+
+
+async def run_forced(eng, question, isins):
+    events = [
+        e
+        async for e in eng.answer(
+            question, None, date(2026, 11, 30), uuid.uuid4(), scope_isins=isins
+        )
+    ]
+    return events, [e for e in events if e["type"] == "sentence"]

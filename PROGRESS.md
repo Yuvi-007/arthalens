@@ -1,5 +1,43 @@
 # PROGRESS
 
+## Session 5: Research Matrix and Excel export (2026-12-02)
+
+### Built
+- **Matrix API:** `GET /v1/companies`, `POST /v1/matrix` (SSE, one event per cell),
+  `POST /v1/matrix/{id}/export`. Up to 10 companies x 8 columns.
+  - Question cells run the answer engine with the company scope **forced to the row**; the question's
+    wording cannot widen it. At most 2 cells at a time; model errors retried with 8 s, 16 s backoff,
+    then the cell fails closed. A failing cell never stops the others.
+  - Figure cells (`value`, `yoy`, `qoq`, `change`) never call the model: they come from point-in-time
+    facts or the sandbox, with citations to the source cells.
+  - Export is rebuilt from the **server-side** result (owner-only, 1-hour expiry, in memory), so a client
+    cannot inject numbers into the workbook.
+- **Workbook:** `Matrix` (real numbers in ₹ Cr, growth as live `=C2/D2-1` over visible inputs),
+  `Sources` (every citation with page, box and an app link) and `Audit` (matrix id, user, as-of date,
+  model, per-cell status and request ids). Links go to `/?cite=...` in the app, never to presigned
+  S3 URLs. Answer text is always written as text (formula injection blocked).
+- **Matrix UI:** company and column pickers (reported figures and cited questions), custom question
+  columns, loading placeholders per cell, citation chips into the shared PDF viewer, sticky company
+  column, arrow/Home/End keys between cells and Enter to open a source, Excel download. Deep links
+  `/?cite=` open a citation directly.
+- Dev-only dependency `formulas` (approved) to recompute exported formulas in tests.
+
+### Verified
+- 382 API/database tests (matrix runner 16, export 9, endpoints 10 new), 142 pipeline, 8 reranker,
+  30 web unit, 12 Playwright (6 x desktop and tablet), 24/24 on repeat. Ruff, Bandit, mypy clean.
+- The `formulas` recalculation of the exported YoY cell equals the sandbox's 4.66%.
+- Live: HDFC Bank net profit YoY 4.66% (sandbox), consolidated total income ₹1,29,358.69 Cr and
+  Bajaj Finserv ₹43,415.65 Cr with citations; Bajaj Finserv YoY "Not disclosed" (no prior-year fact).
+
+### Known limits
+- Matrix results live in API memory: lost on restart, single process only (Redis would fix both).
+- One unexplained E2E failure (unindexed-company test timed out once) did not reproduce in 26 runs.
+- Gemini free tier makes question columns slow; figure columns are instant.
+- The viewer's page counter shows the topmost visible page, which can be one page before the box.
+
+### Exact next task
+Session 6 plan approval (security audit, AgentShield, golden evals, `brag` demo).
+
 ## Session 4: Split-screen UI (2026-12-02)
 
 ### Built

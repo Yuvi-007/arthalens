@@ -156,6 +156,7 @@ class AnswerEngine:
         as_of: date,
         request_id: uuid.UUID,
         actor: str = "api",
+        scope_isins: set[str] | None = None,
     ) -> AsyncIterator[dict[str, Any]]:
         async def log(kind: str, payload: dict[str, Any]) -> None:
             await self._log(kind, request_id, tenant, actor, payload)
@@ -172,7 +173,11 @@ class AnswerEngine:
             }
             return
 
-        scope = self.resolver.resolve(question) if self.resolver else Scope()
+        # A forced scope (Research Matrix rows) is trusted over anything the question names.
+        if scope_isins:
+            scope = Scope(set(scope_isins))
+        else:
+            scope = self.resolver.resolve(question) if self.resolver else Scope()
         if scope.unindexed:
             # A named listed company we hold no filings for: never answer from someone else's.
             await log("response", {"status": "not_disclosed", "unindexed": scope.unindexed})

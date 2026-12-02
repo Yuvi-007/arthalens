@@ -141,12 +141,21 @@ def test_document_url_uses_token_tenant_and_is_audited(services):
 
     log, tenant = [], uuid.uuid4()
     services.audit = log.append
-    links = FakeLinks(DocumentLink(SHA, "https://s3.test/x.pdf?sig=1", 300, "HDFC Bank", "results", "FY2027"))
-    r = with_links(services, links).get(f"/v1/documents/{SHA[:16]}/url",
-                                        headers=auth(tenant_id=str(tenant)))
+    links = FakeLinks(
+        DocumentLink(SHA, "https://s3.test/x.pdf?sig=1", 300, "HDFC Bank", "results", "FY2027")
+    )
+    r = with_links(services, links).get(
+        f"/v1/documents/{SHA[:16]}/url", headers=auth(tenant_id=str(tenant))
+    )
     assert r.status_code == 200
-    assert r.json() == {"doc_id": SHA, "url": "https://s3.test/x.pdf?sig=1", "expires_in": 300,
-                        "company": "HDFC Bank", "doc_type": "results", "fiscal_year": "FY2027"}
+    assert r.json() == {
+        "doc_id": SHA,
+        "url": "https://s3.test/x.pdf?sig=1",
+        "expires_in": 300,
+        "company": "HDFC Bank",
+        "doc_type": "results",
+        "fiscal_year": "FY2027",
+    }
     assert links.calls == [(SHA[:16], tenant)]
     assert log[0]["event_type"] == "retrieval" and log[0]["payload"]["document"] == SHA
 
@@ -158,7 +167,8 @@ def test_invisible_document_is_404(services):
 
 def test_malformed_doc_id_is_422(services):
     r = with_links(services, FakeLinks(error=ValueError("bad"))).get(
-        "/v1/documents/NOT-HEX/url", headers=auth())
+        "/v1/documents/NOT-HEX/url", headers=auth()
+    )
     assert r.status_code == 422
 
 
@@ -170,7 +180,9 @@ def test_dev_token_in_dev_mode_is_short_lived_and_valid(services):
     from arthalens_api.auth import verify_token
 
     tenant = str(uuid.uuid4())
-    r = with_links(services, FakeLinks(), env="dev").post("/v1/dev/token", json={"tenant_id": tenant})
+    r = with_links(services, FakeLinks(), env="dev").post(
+        "/v1/dev/token", json={"tenant_id": tenant}
+    )
     assert r.status_code == 200
     principal = verify_token(r.json()["token"], SECRET)
     assert principal.subject == "dev-user" and str(principal.tenant_id) == tenant

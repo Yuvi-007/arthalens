@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     qdrant_api_key: SecretStr = SecretStr("")
     qdrant_collection: str = "filings_v1"
     reranker_url: str = "http://127.0.0.1:8002"
+    # Base URL of the web app, used for citation links inside Excel exports
+    app_base_url: str = "http://localhost:5173"
     # NSE EQUITY_L.csv, used to recognise listed companies we have not indexed
     listed_companies_csv: Path = (
         Path(__file__).resolve().parents[3] / "data" / "reference" / "EQUITY_L.csv"

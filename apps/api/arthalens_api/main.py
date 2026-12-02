@@ -5,10 +5,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
@@ -27,12 +27,34 @@ class Services:
     llm_name: str
     close: Any = None
     documents: Any = None  # DocumentLinks
+    matrix: Any = None  # MatrixRunner
+    matrix_store: Any = None  # MatrixStore
+    companies: Any = None  # async (isins | None) -> list[Row]
 
 
 class SearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field(min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=20)
+
+
+class MatrixColumnIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
+    label: str = Field(min_length=1, max_length=120)
+    kind: Literal["question", "metric"]
+    prompt: str | None = Field(default=None, max_length=500)
+    metric: str | None = Field(default=None, max_length=80)
+    basis: Literal["standalone", "consolidated"] | None = None
+    fiscal_period: str | None = Field(default=None, pattern=r"^FY\d{4}(-(Q[1-4]|H[12]|9M))?$")
+    op: Literal["value", "yoy", "qoq", "change"] | None = None
+
+
+class MatrixRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    isins: list[str] = Field(min_length=1, max_length=10)
+    columns: list[MatrixColumnIn] = Field(min_length=1, max_length=8)
+    as_of: date | None = None
 
 
 class DevTokenRequest(BaseModel):
@@ -76,10 +98,27 @@ async def build_services(settings: Settings) -> Services:
         retriever, Sandbox(PostgresFacts(pool)), llm, fact_catalog(pool), audit, resolver
     )
     from arthalens_api.documents import DocumentLinks
+    from arthalens_api.engine.matrix import MatrixRunner, MatrixStore, Row
     from arthalens_api.storage import create_s3_client
 
     links = DocumentLinks(pool.acquire, create_s3_client(settings), settings.s3_bucket)
-    return Services(retriever, engine, audit, llm.name, close=pool.close, documents=links)
+    facts = PostgresFacts(pool)
+
+    async def companies(isins: set[str] | None = None) -> list[Row]:
+        rows = await pool.fetch("SELECT isin, name FROM companies ORDER BY name")
+        return [Row(r["isin"], r["name"]) for r in rows if isins is None or r["isin"] in isins]
+
+    return Services(
+        retriever,
+        engine,
+        audit,
+        llm.name,
+        close=pool.close,
+        documents=links,
+        matrix=MatrixRunner(engine, Sandbox(facts), facts, concurrency=2),
+        matrix_store=MatrixStore(),
+        companies=companies,
+    )
 
 
 def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
@@ -183,6 +222,85 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             "doc_type": link.doc_type,
             "fiscal_year": link.fiscal_year,
         }
+
+    @app.get("/v1/companies")
+    async def list_companies(
+        request: Request, who: Annotated[Principal, Depends(principal)]
+    ) -> list[dict[str, str]]:
+        rows = await request.app.state.services.companies(None)
+        return [{"isin": r.isin, "name": r.name} for r in rows]
+
+    @app.post("/v1/matrix")
+    async def matrix(
+        body: MatrixRequest, request: Request, who: Annotated[Principal, Depends(principal)]
+    ) -> EventSourceResponse:
+        from arthalens_api.engine.matrix import Column, MatrixError, validate_matrix
+
+        services = request.app.state.services
+        wanted = list(dict.fromkeys(body.isins))
+        rows = await services.companies(set(wanted))
+        if len(rows) != len(wanted):
+            raise HTTPException(422, "matrix rows must be indexed companies")
+        rows.sort(key=lambda r: wanted.index(r.isin))
+        columns = [Column(**c.model_dump()) for c in body.columns]
+        try:
+            validate_matrix(rows, columns)
+        except MatrixError as error:
+            raise HTTPException(422, str(error)) from error
+        as_of = body.as_of or date.today()
+        matrix_id = uuid.uuid4()
+
+        async def stream() -> AsyncIterator[dict[str, str]]:
+            cells: dict[str, Any] = {}
+            async for event in services.matrix.run(
+                rows, columns, who.tenant_id, as_of, matrix_id, who.subject
+            ):
+                if event["type"] == "cell":
+                    cells[f"{event['row']}|{event['col']}"] = event
+                else:
+                    services.matrix_store.put(
+                        matrix_id,
+                        who.subject,
+                        {
+                            "matrix_id": str(matrix_id),
+                            "as_of": as_of.isoformat(),
+                            "actor": who.subject,
+                            "model": services.llm_name,
+                            "rows": [{"isin": r.isin, "name": r.name} for r in rows],
+                            "columns": [c.model_dump() for c in body.columns],
+                            "cells": cells,
+                        },
+                    )
+                yield {"event": event["type"], "data": json.dumps(event, default=str)}
+
+        return EventSourceResponse(stream())
+
+    @app.post("/v1/matrix/{matrix_id}/export")
+    async def export_matrix(
+        matrix_id: uuid.UUID, request: Request, who: Annotated[Principal, Depends(principal)]
+    ) -> Response:
+        from arthalens_api.export import build_workbook
+
+        result = request.app.state.services.matrix_store.get(matrix_id, who.subject)
+        if result is None:  # unknown, expired, or someone else's
+            raise HTTPException(404, "matrix not found")
+        await record(
+            request,
+            {
+                "request_id": uuid.uuid4(),
+                "tenant_id": who.tenant_id,
+                "actor": who.subject,
+                "event_type": "response",
+                "payload": {"export": str(matrix_id), "format": "xlsx"},
+            },
+        )
+        data = build_workbook(result, settings.app_base_url)
+        name = f"arthalens-matrix-{result['as_of']}.xlsx"
+        return Response(
+            data,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
 
     if settings.app_env == "dev":
 

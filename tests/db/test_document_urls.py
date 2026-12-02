@@ -20,7 +20,8 @@ def links(db, s3):
 async def sha_of(db, tenant):
     async with db.superuser() as su:
         return await su.fetchval(
-            "SELECT sha256 FROM documents WHERE tenant_id IS NOT DISTINCT FROM $1", tenant)
+            "SELECT sha256 FROM documents WHERE tenant_id IS NOT DISTINCT FROM $1", tenant
+        )
 
 
 async def test_public_document_link_for_anyone(db):
