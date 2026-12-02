@@ -21,3 +21,4 @@ data/seed/*
 # Third-party skill copied from an unlicensed repo: local use only, not redistributed.
 .claude/skills/vercel-react-best-practices/
 data/silver/
+data/reference/

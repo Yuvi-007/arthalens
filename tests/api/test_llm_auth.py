@@ -98,3 +98,23 @@ async def test_gemini_requests_json_with_schema_and_zero_temperature():
 )
 async def test_stand_in_needs_two_terms_and_a_real_sentence(prompt):
     assert (await ExtractiveLLM().generate_json("", prompt, ANSWER_SCHEMA)) == {"sentences": []}
+
+
+def test_gemini_client_has_timeout_and_bounded_retries(monkeypatch):
+    seen = {}
+
+    class FakeClient:
+        def __init__(self, api_key, http_options):
+            seen["options"] = http_options
+
+            class Aio:
+                models = object()
+
+            self.aio = Aio()
+
+    import google.genai
+
+    monkeypatch.setattr(google.genai, "Client", FakeClient)
+    GeminiLLM(api_key="k", model="m")
+    assert seen["options"].timeout == 60_000
+    assert seen["options"].retry_options.attempts == 2

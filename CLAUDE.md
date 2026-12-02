@@ -63,6 +63,8 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **Pipelines Lint & Test:** `uv run bandit -r pipelines/arthalens_pipelines && uv run --directory pipelines pytest`
 - **Seed Ingestion (idempotent):** `uv run --directory pipelines python -m arthalens_pipelines.run` (core stack up; first run ~20 min, re-runs ~30 s)
 - **Reranker (local GPU, optional):** `uv run --directory services/reranker python -m arthalens_reranker.app` (127.0.0.1:8002; off in the answer path, see PROGRESS.md)
+- **Company reference list (once):** download NSE's `EQUITY_L.csv` to `data/reference/` (gitignored); without it, unindexed companies are not detected
+- **Live answer eval (needs GEMINI_API_KEY):** `uv run python evals/run_answer_eval.py`
 - **Evals:** `uv run python evals/run_retrieval_eval.py` and `uv run python evals/run_engine_eval.py`
 - **Frontend Check:** `pnpm --filter web tsc --noEmit && pnpm --filter web build`
 

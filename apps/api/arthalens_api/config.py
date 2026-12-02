@@ -40,9 +40,13 @@ class Settings(BaseSettings):
     qdrant_api_key: SecretStr = SecretStr("")
     qdrant_collection: str = "filings_v1"
     reranker_url: str = "http://127.0.0.1:8002"
+    # NSE EQUITY_L.csv, used to recognise listed companies we have not indexed
+    listed_companies_csv: Path = (
+        Path(__file__).resolve().parents[3] / "data" / "reference" / "EQUITY_L.csv"
+    )
 
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-3.5-flash-lite"  # verified free-tier on 2026-12-02
 
     # HS256 signing key for API tokens; tenant_id comes only from a verified token.
     jwt_secret: SecretStr = SecretStr("")

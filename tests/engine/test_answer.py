@@ -198,3 +198,93 @@ async def test_audit_trail_and_tenant_scoping():
     assert all(e["tenant_id"] == tenant for e in log)
     assert log[1]["payload"]["chunks"][0] == f"[{SHA[:16]}:2:1.00,2.00,3.00,4.00]"
     assert log[2]["payload"]["operations"][0]["op"] == "yoy"
+
+
+BAJAJ_HIT = {
+    "doc_id": "839298835cabb23b" + "0" * 48,
+    "page": 6,
+    "bbox": ["1.00", "1.00", "2.00", "2.00"],
+    "isin": "INE918I01026",
+    "text": "Combined ratio was 104.5% this quarter.",
+    "heading": None,
+}
+
+
+class ScopedRetriever(FakeRetriever):
+    def search(self, query, tenant_id, limit=5, rerank=False, expand=True, isins=None):
+        self.calls.append((query, tenant_id, isins))
+        return SearchResult(HITS + [BAJAJ_HIT], False, query)
+
+
+class Resolver:
+    def resolve(self, question):
+        from arthalens_api.engine.entities import Scope
+
+        if "Infosys" in question:
+            return Scope(set(), ["Infosys Limited"])
+        return Scope({"INE040A01034"} if "HDFC" in question else set(), [])
+
+
+def scoped(llm, log=None):
+    return AnswerEngine(
+        ScopedRetriever(),
+        FakeSandbox(),
+        llm,
+        catalog,
+        log.append if log is not None else [].append,
+        resolver=Resolver(),
+    )
+
+
+async def test_unindexed_company_is_not_disclosed_without_retrieval():
+    log, llm = [], FakeLLM()
+    eng = scoped(llm, log)
+    events, sentences = await run(eng, "What was Infosys's revenue?")
+    assert sentences == [] and events[-1]["status"] == "not_disclosed"
+    assert events[-1]["text"] == NOT_DISCLOSED
+    assert eng.retriever.calls == [] and llm.prompts == []
+    assert log[-1]["payload"]["unindexed"] == ["Infosys Limited"]
+
+
+async def test_named_company_scopes_retrieval_and_drops_foreign_citations():
+    llm = FakeLLM(
+        [
+            {"text": "Gross NPA ratio was 1.11%.", "sources": ["C1"]},
+            {"text": "Combined ratio was 104.5% this quarter.", "sources": ["C3"]},
+        ]
+    )
+    eng = scoped(llm)
+    events, sentences = await run(eng, "What is HDFC Bank's gross NPA ratio?")
+    assert eng.retriever.calls[0][2] == {"INE040A01034"}
+    assert [s["text"] for s in sentences] == ["Gross NPA ratio was 1.11%."]
+    assert events[-1]["dropped"] == 1
+    assert "C3" not in llm.prompts[-1]
+
+
+async def test_math_refs_outside_scope_are_refused():
+    llm = FakeLLM([], math=[{"op": "yoy", "refs": [{**REF.__dict__, "isin": "INE918I01026"}]}])
+    eng = scoped(llm)
+    await run(eng, "How did HDFC Bank's profit grow?")
+    assert eng.sandbox.requests == []
+
+
+async def test_not_disclosed_says_why():
+    failed, _ = await run(engine(FakeLLM(fail=True)))
+    empty, _ = await run(engine(FakeLLM([{"text": "It was 7.5%.", "sources": ["C1"]}])))
+    unindexed, _ = await run(scoped(FakeLLM()), "What was Infosys's revenue?")
+    assert failed[-1]["reason"] == "model_error"
+    assert empty[-1]["reason"] == "no_supported_sentences"
+    assert unindexed[-1]["reason"] == "unindexed_company"
+
+
+async def test_plan_prompt_states_each_operation_contract():
+    llm = FakeLLM()
+    await run(engine(llm))
+    plan = llm.prompts[0]
+    for contract in [
+        "yoy(fact)",
+        "change(fact)",
+        "difference(fact_a, fact_b)",
+        "same fiscal_period",
+    ]:
+        assert contract in plan

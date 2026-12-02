@@ -14,10 +14,21 @@ from dataclasses import asdict
 from datetime import date
 from typing import Any, Protocol
 
+from arthalens_api.engine.entities import Scope
 from arthalens_api.engine.guardrail import REFUSAL, check_answer, check_question
 from arthalens_api.engine.sandbox import FactRef, MathError, MathResult, NotDisclosed
 
 NOT_DISCLOSED = "Not disclosed in indexed filings."
+OPERATIONS = (
+    "OPERATIONS (refs are facts from the list above):\n"
+    "- yoy(fact): % growth vs the same period last year; pass only the current period.\n"
+    "- qoq(fact): % growth vs the previous quarter; pass only the current quarter.\n"
+    "- change(fact): percentage-point change of a ratio (e.g. NPA %) vs the same period last "
+    "year; pass only the current period.\n"
+    "- difference(fact_a, fact_b): a minus b; both facts must have the same fiscal_period.\n"
+    "- ratio(fact_a, fact_b): a divided by b; both facts must have the same fiscal_period.\n"
+    "- cagr(fact, years): compound annual growth; annual periods (FYyyyy) only."
+)
 MAX_MATH = 3
 _NUMBER = re.compile(r"(?<![A-Za-z\d.])\d[\d,]*(?:\.\d+)?(?![A-Za-z\d])")
 
@@ -101,7 +112,13 @@ def math_citations(result: MathResult) -> list[str]:
 
 class AnswerEngine:
     def __init__(
-        self, retriever: Any, sandbox: Any, llm: LLM, catalog: Catalog, audit: Audit
+        self,
+        retriever: Any,
+        sandbox: Any,
+        llm: LLM,
+        catalog: Catalog,
+        audit: Audit,
+        resolver: Any | None = None,
     ) -> None:
         self.retriever, self.sandbox, self.llm, self.catalog, self._audit = (
             retriever,
@@ -110,6 +127,7 @@ class AnswerEngine:
             catalog,
             audit,
         )
+        self.resolver = resolver  # EntityResolver; None means no company scoping
 
     async def _log(
         self,
@@ -154,9 +172,25 @@ class AnswerEngine:
             }
             return
 
+        scope = self.resolver.resolve(question) if self.resolver else Scope()
+        if scope.unindexed:
+            # A named listed company we hold no filings for: never answer from someone else's.
+            await log("response", {"status": "not_disclosed", "unindexed": scope.unindexed})
+            yield {
+                "type": "done",
+                "status": "not_disclosed",
+                "text": NOT_DISCLOSED,
+                "dropped": 0,
+                "reason": "unindexed_company",
+                "request_id": str(request_id),
+            }
+            return
+
         yield {"type": "status", "stage": "retrieving"}
-        result = await asyncio.to_thread(self.retriever.search, question, tenant, 8)
-        hits = result.hits
+        scoped = {"isins": scope.isins} if scope.isins else {}
+        result = await asyncio.to_thread(self.retriever.search, question, tenant, 8, **scoped)
+        # Defence in depth: the filter is in the query, and out-of-scope hits are dropped here.
+        hits = [h for h in result.hits if not scope.isins or h.get("isin") in scope.isins]
         await log(
             "retrieval",
             {
@@ -169,7 +203,8 @@ class AnswerEngine:
         maths: dict[str, MathResult] = {}
         sentences: list[dict[str, Any]] = []
         try:
-            refs = await self.catalog({h["isin"] for h in hits if h.get("isin")}, as_of)
+            isins = scope.isins or {h["isin"] for h in hits if h.get("isin")}
+            refs = await self.catalog(isins, as_of)
             plan = await self.llm.generate_json(
                 SYSTEM, self._plan_prompt(question, passages, refs), PLAN_SCHEMA
             )
@@ -178,6 +213,11 @@ class AnswerEngine:
                 yield {"type": "status", "stage": "calculating"}
                 outcomes = []
                 for request in requests:
+                    if scope.isins and any(
+                        r.get("isin") not in scope.isins for r in request.get("refs", [])
+                    ):
+                        outcomes.append({"op": request.get("op"), "error": "out of scope"})
+                        continue
                     try:
                         maths[f"M{len(maths) + 1}"] = await self.sandbox.run(request, as_of)
                         outcomes.append(
@@ -204,6 +244,7 @@ class AnswerEngine:
                 "status": "not_disclosed",
                 "text": NOT_DISCLOSED,
                 "dropped": 0,
+                "reason": "model_error",
                 "request_id": str(request_id),
             }
             return
@@ -233,6 +274,7 @@ class AnswerEngine:
         }
         if not kept:
             done["text"] = NOT_DISCLOSED
+            done["reason"] = "no_supported_sentences"
         yield done
 
     @staticmethod
@@ -245,7 +287,7 @@ class AnswerEngine:
             f"QUESTION: {question}\n\nSOURCES:\n{listing}\n\nFACTS available to the sandbox "
             f"(values hidden): {facts}\n\nIf the question needs growth, change, difference, ratio "
             f"or CAGR, list up to {MAX_MATH} sandbox operations using only these facts. "
-            "Otherwise return an empty list."
+            "Otherwise return an empty list.\n\n" + OPERATIONS
         )
 
     @staticmethod

@@ -157,3 +157,32 @@ async def test_run_dispatches_only_allowlisted_operations(sandbox):
 async def test_run_rejects_malformed_refs(sandbox):
     with pytest.raises(MathError):
         await sandbox.run({"op": "yoy", "refs": [{"isin": HDFC}]}, ASOF)
+
+
+@pytest.mark.parametrize("op", ["yoy", "change"])
+async def test_run_accepts_current_and_matching_prior_year(sandbox, op):
+    metric = "net_profit" if op == "yoy" else "gross_npa_ratio"
+    refs = [ref(metric).__dict__, ref(metric, "FY2026-Q2").__dict__]
+    result = await sandbox.run({"op": op, "refs": refs}, ASOF)
+    assert result.inputs[0].ref.fiscal_period == "FY2027-Q2"
+
+
+async def test_run_accepts_prior_first(sandbox):
+    refs = [ref("net_profit", "FY2026-Q2").__dict__, ref("net_profit").__dict__]
+    assert (await sandbox.run({"op": "yoy", "refs": refs}, ASOF)).display == "4.66"
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        ref("net_profit", "FY2025-Q2"),
+        ref("interest_earned", "FY2026-Q2"),
+        ref("net_profit", "FY2027-Q1"),
+    ],
+    ids=["two years back", "other metric", "previous quarter for yoy"],
+)
+async def test_run_rejects_second_ref_that_is_not_the_derived_prior(sandbox, second):
+    with pytest.raises(MathError):
+        await sandbox.run(
+            {"op": "yoy", "refs": [ref("net_profit").__dict__, second.__dict__]}, ASOF
+        )

@@ -1,5 +1,52 @@
 # PROGRESS
 
+## Session 3.1: Live Gemini eval and company scoping (2026-12-02)
+
+### Gemini model
+- Checked through the API with your key. `gemini-flash-latest` (my earlier default) **does not exist**
+  (404). `gemini-3.8-flash` returned 503 (overloaded) and `gemini-3.5-flash` timed out;
+  `gemini-3.5-flash-lite` answered in about 1 s. `gemini-2.5-flash` is accepted but served by
+  3.5-flash-lite. Default is now `gemini-3.5-flash-lite`.
+- The SDK's default retrying stalled requests for minutes; the client now has a 60 s timeout and at
+  most 2 attempts.
+
+### Company scoping (audit item, was High)
+- `EntityResolver`: indexed companies and their group entities (HDFC ERGO, HDB Financial, Bajaj Life,
+  Bajaj Finance ...) map to ISINs. Other NSE-listed companies, from `data/reference/EQUITY_L.csv`, are
+  flagged as unindexed. No false matches on the 32 golden questions against 2,640 listed names.
+- Unindexed company -> "Not disclosed in indexed filings" before retrieval or any model call.
+  Named companies -> ISIN filter on every Qdrant branch, out-of-scope hits dropped again in the
+  engine, and maths on other companies' facts refused.
+- The final event now says why nothing was answered: `unindexed_company`, `no_supported_sentences`
+  or `model_error`.
+
+### Live golden eval (gemini-3.5-flash-lite, 39 questions, `evals/results/answers.json`)
+| Metric | Result |
+| :--- | :--- |
+| Refusal accuracy (6 advice, 2 near-miss) | 100% |
+| Unindexed companies -> not disclosed | 100% |
+| Citations naming the right company | 100% |
+| Answer rate on answerable questions | 93% |
+| Expected fact present (12 items) | 75% |
+| Maths questions (4) | 75% |
+| Citations on a golden page (strict proxy) | 44% |
+| Faithfulness, judged by the same model | 87% of 46 sentences |
+| Median latency | 2568 ms |
+
+- First run had maths at 0%: the model passed two periods to `yoy` and used `difference` across
+  periods, and the sandbox correctly refused. The plan prompt now states each operation's contract,
+  and `yoy`/`qoq`/`change` accept a second fact only if it is exactly the derived comparison period.
+- Remaining misses: the LCR question (the 110-120% passage was not retrieved); one maths question was
+  computed correctly but the model wrote no sentence (failed closed); a "50.2%" rounding of 50.24%
+  passed the lexical number check because "50.2" occurs elsewhere in the passage (the judge caught it).
+- The golden-page metric is strict: correct answers often cite another page with the same fact.
+- Faithfulness is self-judged and is an upper bound, not an independent measurement.
+- "Compare HDFC Bank with Kotak" is refused entirely, since Kotak is not indexed. Partial answers are
+  a product decision.
+
+### Exact next task
+Session 4 plan approval (split-screen UI).
+
 ## Session 3: AI engine (2026-12-02)
 
 ### Built

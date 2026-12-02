@@ -126,3 +126,13 @@ def test_ties_are_broken_deterministically():
     )
     hits = r.search("q", tenant_id=None, rerank=False).hits
     assert [(h["doc_id"], h["seq"]) for h in hits] == [("a", 1), ("a", 2), ("b", 0)]
+
+
+def test_company_scope_is_applied_to_every_branch():
+    r = make(["a"], reranker())
+    tenant = uuid.uuid4()
+    r.search("q", tenant_id=tenant, isins={"INE040A01034"})
+    for flt in r.qdrant.filters:
+        assert flt == tenant_filter(tenant, {"INE040A01034"})
+        assert flt.must[-1].key == "isin"
+        assert flt.must[-1].match.any == ["INE040A01034"]

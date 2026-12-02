@@ -75,6 +75,18 @@ def previous_quarter(period: str) -> str:
     return f"FY{year}-Q{quarter - 1}" if quarter > 1 else f"FY{year - 1}-Q4"
 
 
+def _current_of_pair(a: FactRef, b: FactRef, op: str) -> FactRef:
+    """Models often pass both periods to a one-fact operation. Accept that only when one is
+    exactly the period the operation would derive from the other; otherwise refuse."""
+    prior = previous_quarter if op == "qoq" else same_period_last_year
+    same_series = (a.isin, a.metric, a.basis) == (b.isin, b.metric, b.basis)
+    if same_series and prior(a.fiscal_period) == b.fiscal_period:
+        return a
+    if same_series and prior(b.fiscal_period) == a.fiscal_period:
+        return b
+    raise MathError(f"{op} takes one fact; the second must be its {op} comparison period")
+
+
 class Sandbox:
     def __init__(self, facts: FactSource) -> None:
         self.facts = facts
@@ -175,6 +187,8 @@ class Sandbox:
             raise MathError(f"malformed fact reference: {error}") from error
         single = {"yoy": self.yoy, "qoq": self.qoq, "change": self.change}
         double = {"difference": self.difference, "ratio": self.ratio}
+        if op in single and len(refs) == 2:
+            refs = [_current_of_pair(refs[0], refs[1], op)]
         if op in single and len(refs) == 1:
             return await single[op](refs[0], as_of)
         if op in double and len(refs) == 2:

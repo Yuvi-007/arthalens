@@ -66,8 +66,13 @@ class GeminiLLM:
     def __init__(self, api_key: str, model: str, models: Any | None = None) -> None:
         if models is None:
             from google import genai
+            from google.genai import types
 
-            models = genai.Client(api_key=api_key).aio.models
+            # Bounded: the SDK default retries for minutes on 429/503, which stalls a request.
+            options = types.HttpOptions(
+                timeout=60_000, retry_options=types.HttpRetryOptions(attempts=2)
+            )
+            models = genai.Client(api_key=api_key, http_options=options).aio.models
         self.models, self.model, self.name = models, model, model
 
     async def generate_json(

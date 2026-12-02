@@ -46,6 +46,7 @@ async def build_services(settings: Settings) -> Services:
 
     from arthalens_api.audit import AuditWriter, fact_catalog
     from arthalens_api.engine.answer import AnswerEngine
+    from arthalens_api.engine.entities import GROUP_ALIASES, EntityResolver, load_listed_companies
     from arthalens_api.engine.facts import PostgresFacts
     from arthalens_api.engine.llm import ExtractiveLLM, GeminiLLM
     from arthalens_api.engine.retrieval import Retriever
@@ -64,7 +65,10 @@ async def build_services(settings: Settings) -> Services:
     llm: Any = GeminiLLM(key, settings.gemini_model) if key else ExtractiveLLM()
     retriever = Retriever.from_settings(settings)
     audit = AuditWriter(pool.acquire)
-    engine = AnswerEngine(retriever, Sandbox(PostgresFacts(pool)), llm, fact_catalog(pool), audit)
+    resolver = EntityResolver(GROUP_ALIASES, load_listed_companies(settings.listed_companies_csv))
+    engine = AnswerEngine(
+        retriever, Sandbox(PostgresFacts(pool)), llm, fact_catalog(pool), audit, resolver
+    )
     return Services(retriever, engine, audit, llm.name, close=pool.close)
 
 
