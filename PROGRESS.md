@@ -1,5 +1,25 @@
 # PROGRESS
 
+## Security hardening (2026-12-03), in progress
+
+- **Done:** M2 unicode guardrail bypass fixed and pushed (`c4dc43c`): NFKC, invisible-character
+  removal, Cyrillic/Greek look-alike mapping; 13 new tests; 406 tests pass; guardrail 14/14 gated.
+- **Approved by the user, still to do (Red/Green TDD each):**
+  1. M1: Redis rate limiting on `/v1/ask`, `/v1/matrix` (and `/v1/search`) keyed by
+     (tenant, subject), 429 + Retry-After; cap concurrent matrix streams and stored matrices per owner.
+  2. M3: delimit each passage as untrusted data in the prompts (`engine/answer.py`), strip delimiter
+     look-alikes; reject digit-free sentences with low overlap with the cited passage and spelled-out
+     numbers; keep valid financial text working; re-run the live eval and `evals/gate.py`.
+  3. L1: dev-token route refuses non-loopback hosts. L5: `MatrixStore` keyed by (tenant, subject).
+     L6: JWT requires `iss`/`aud`/`iat` with a lifetime cap; update dev-token minting and tests.
+  4. A1/A2: project `permissions` block and a non-blocking PreToolUse security hook in
+     `.claude/settings.json` (keep existing plugin entries); re-run AgentShield (was A, 98/100).
+  5. M4 stays a roadmap item in `docs/SECURITY.md`.
+  6. Full gate, update `docs/SECURITY.md` and this file, commit
+     `fix(security): harden guardrail unicode handling, rate limiting, JWT, and Claude config`,
+     push, and confirm all 4 GitHub Actions jobs are green.
+
+
 ## Session 6: Security, evals, demo and CI (2026-12-02)
 
 ### Security (full report: `docs/SECURITY.md`)
