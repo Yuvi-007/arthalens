@@ -3,7 +3,7 @@ import uuid
 
 import jwt
 import pytest
-from arthalens_api.auth import AuthError, Principal, verify_token
+from arthalens_api.auth import AUDIENCE, ISSUER, AuthError, Principal, verify_token
 from arthalens_api.engine.answer import ANSWER_SCHEMA, PLAN_SCHEMA
 from arthalens_api.engine.llm import ExtractiveLLM, GeminiLLM
 
@@ -11,7 +11,13 @@ SECRET = "s" * 32
 
 
 def token(**claims):
-    body = {"sub": "analyst-1", "exp": int(time.time()) + 60} | claims
+    body = {
+        "sub": "analyst-1",
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + 60,
+    } | claims
     return jwt.encode(body, SECRET, algorithm="HS256")
 
 
@@ -28,7 +34,9 @@ def test_tenant_comes_from_token():
     "bad",
     [
         lambda: token(exp=int(time.time()) - 5),
-        lambda: jwt.encode({"sub": "x", "exp": int(time.time()) + 60}, "t" * 32, algorithm="HS256"),
+        lambda: jwt.encode(
+            jwt.decode(token(), options={"verify_signature": False}), "t" * 32, algorithm="HS256"
+        ),
         lambda: jwt.encode({"sub": "x"}, SECRET, algorithm="HS256"),
         lambda: jwt.encode({"exp": int(time.time()) + 60}, SECRET, algorithm="HS256"),
         lambda: token(tenant_id="not-a-uuid"),

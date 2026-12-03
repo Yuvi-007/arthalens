@@ -189,8 +189,9 @@ def test_store_is_owner_only_and_expires():
     clock = [0.0]
     store = MatrixStore(ttl_seconds=60, clock=lambda: clock[0])
     mid = uuid.uuid4()
-    store.put(mid, "analyst-1", {"cells": []})
-    assert store.get(mid, "analyst-1") == {"cells": []}
-    assert store.get(mid, "someone-else") is None
+    OWNER = (None, "analyst-1")  # noqa: N806
+    store.put(mid, OWNER, {"cells": []})
+    assert store.get(mid, OWNER) == {"cells": []}
+    assert store.get(mid, (None, "someone-else")) is None
     clock[0] = 61
-    assert store.get(mid, "analyst-1") is None
+    assert store.get(mid, OWNER) is None

@@ -37,10 +37,14 @@ jobs:
           python-version: "3.12"
       - name: Per-run role passwords
         run: |
-          for v in ARTHALENS_OWNER_PASSWORD ARTHALENS_APP_PASSWORD ARTHALENS_INGEST_PASSWORD AIRFLOW_DB_PASSWORD; do
+          for v in ARTHALENS_OWNER_PASSWORD ARTHALENS_APP_PASSWORD ARTHALENS_INGEST_PASSWORD AIRFLOW_DB_PASSWORD REDIS_PASSWORD; do
             echo "$v=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
           done
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Redis for rate limiting (same image and auth as local compose)
+        run: |
+          docker run -d --name redis -p 6379:6379 -e REDIS_PASSWORD redis:8.8@sha256:20ffc84326887d4d951e0d173c790f105a2daa836d1610ca126cbae27d617894 sh -c 'exec redis-server --requirepass "$REDIS_PASSWORD"'
+          for i in $(seq 20); do docker exec -e REDISCLI_AUTH="$REDIS_PASSWORD" redis redis-cli ping | grep -q PONG && break; sleep 1; done
       - name: Create database roles (same script as local compose)
         env:
           PGHOST: 127.0.0.1

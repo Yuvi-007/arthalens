@@ -30,6 +30,7 @@ class Services:
     matrix: Any = None  # MatrixRunner
     matrix_store: Any = None  # MatrixStore
     companies: Any = None  # async (isins | None) -> list[Row]
+    limiter: Any = None  # RateLimiter; None disables limits (tests only)
 
 
 class SearchRequest(BaseModel):
@@ -108,13 +109,22 @@ async def build_services(settings: Settings) -> Services:
         rows = await pool.fetch("SELECT isin, name FROM companies ORDER BY name")
         return [Row(r["isin"], r["name"]) for r in rows if isins is None or r["isin"] in isins]
 
+    from arthalens_api.ratelimit import RedisRateLimiter
+
+    limiter = RedisRateLimiter(settings.redis_url())
+
+    async def close() -> None:
+        await pool.close()
+        await limiter.close()
+
     return Services(
         retriever,
         engine,
         audit,
         llm.name,
-        close=pool.close,
+        close=close,
         documents=links,
+        limiter=limiter,
         matrix=MatrixRunner(engine, Sandbox(facts), facts, concurrency=2),
         matrix_store=MatrixStore(),
         companies=companies,
@@ -155,6 +165,21 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         if inspect.isawaitable(result):
             await result
 
+    async def enforce(request: Request, who: Principal, name: str, limit: int, window: int) -> None:
+        """Rate limit per (endpoint, tenant, user): 429 when exceeded, 503 if the store is down."""
+        from arthalens_api.ratelimit import RateLimitUnavailable
+
+        limiter = request.app.state.services.limiter
+        if limiter is None:
+            return
+        key = f"{name}:{who.tenant_id or 'public'}:{who.subject}"
+        try:
+            allowed, retry_after = await limiter.hit(key, limit, window)
+        except RateLimitUnavailable as error:
+            raise HTTPException(503, "rate limiter unavailable") from error
+        if not allowed:
+            raise HTTPException(429, "too many requests", headers={"Retry-After": str(retry_after)})
+
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -165,6 +190,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     ) -> dict[str, Any]:
         import asyncio
 
+        await enforce(request, who, "search", settings.rate_limit_search_per_minute, 60)
         request_id = uuid.uuid4()
         base = {"request_id": request_id, "tenant_id": who.tenant_id, "actor": who.subject}
         await record(request, base | {"event_type": "query", "payload": {"search": body.query}})
@@ -235,6 +261,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     ) -> EventSourceResponse:
         from arthalens_api.engine.matrix import Column, MatrixError, validate_matrix
 
+        await enforce(request, who, "matrix", settings.rate_limit_matrix_per_hour, 3600)
         services = request.app.state.services
         wanted = list(dict.fromkeys(body.isins))
         rows = await services.companies(set(wanted))
@@ -259,7 +286,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 else:
                     services.matrix_store.put(
                         matrix_id,
-                        who.subject,
+                        (who.tenant_id, who.subject),
                         {
                             "matrix_id": str(matrix_id),
                             "as_of": as_of.isoformat(),
@@ -280,7 +307,9 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     ) -> Response:
         from arthalens_api.export import build_workbook
 
-        result = request.app.state.services.matrix_store.get(matrix_id, who.subject)
+        result = request.app.state.services.matrix_store.get(
+            matrix_id, (who.tenant_id, who.subject)
+        )
         if result is None:  # unknown, expired, or someone else's
             raise HTTPException(404, "matrix not found")
         await record(
@@ -301,27 +330,26 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
 
-    if settings.app_env == "dev":
+    if settings.app_env == "dev" and _is_loopback(settings.api_host):
 
         @app.post("/v1/dev/token")
-        def dev_token(body: DevTokenRequest) -> dict[str, str]:
-            """Local development only: never registered unless APP_ENV=dev."""
-            import time
+        def dev_token(body: DevTokenRequest, request: Request) -> dict[str, str]:
+            """Local development only: registered when APP_ENV=dev and the API listens on
+            loopback, and served only to loopback callers (finding L1)."""
+            from arthalens_api.auth import mint_token
 
-            import jwt
-
-            claims: dict[str, Any] = {"sub": "dev-user", "exp": int(time.time()) + 3600}
-            if body.tenant_id:
-                claims["tenant_id"] = str(body.tenant_id)
+            if request.client is None or not _is_loopback(request.client.host):
+                raise HTTPException(403, "dev token is served to localhost only")
             secret = settings.jwt_secret.get_secret_value()
             if len(secret) < 32:
                 raise HTTPException(503, "JWT_SECRET is not configured")
-            return {"token": jwt.encode(claims, secret, algorithm="HS256")}
+            return {"token": mint_token("dev-user", secret, body.tenant_id, ttl=3600)}
 
     @app.post("/v1/ask")
     async def ask(
         body: AskRequest, request: Request, who: Annotated[Principal, Depends(principal)]
     ) -> EventSourceResponse:
+        await enforce(request, who, "ask", settings.rate_limit_ask_per_minute, 60)
         engine = request.app.state.services.engine
         as_of = body.as_of or date.today()
 
@@ -334,6 +362,17 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         return EventSourceResponse(stream())
 
     return app
+
+
+def _is_loopback(host: str) -> bool:
+    import ipaddress
+
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def run() -> None:

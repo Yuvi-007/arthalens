@@ -6,6 +6,7 @@ import uuid
 import jwt
 import openpyxl
 import pytest
+from arthalens_api.auth import AUDIENCE, ISSUER
 from arthalens_api.config import Settings
 from arthalens_api.engine.matrix import MatrixStore, Row
 from arthalens_api.main import Services, create_app
@@ -61,7 +62,13 @@ def client(services):
 
 
 def auth(sub="analyst-1", **claims):
-    body = {"sub": sub, "exp": int(time.time()) + 60} | claims
+    body = {
+        "sub": sub,
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + 60,
+    } | claims
     return {"Authorization": f"Bearer {jwt.encode(body, SECRET, algorithm='HS256')}"}
 
 

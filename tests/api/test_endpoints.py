@@ -4,6 +4,7 @@ import uuid
 
 import jwt
 import pytest
+from arthalens_api.auth import AUDIENCE, ISSUER
 from arthalens_api.config import Settings
 from arthalens_api.engine.retrieval import SearchResult
 from arthalens_api.main import Services, create_app
@@ -56,7 +57,13 @@ def client(services, secret=SECRET):
 
 
 def auth(**claims):
-    body = {"sub": "analyst-1", "exp": int(time.time()) + 60} | claims
+    body = {
+        "sub": "analyst-1",
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + 60,
+    } | claims
     return {"Authorization": f"Bearer {jwt.encode(body, SECRET, algorithm='HS256')}"}
 
 
@@ -129,7 +136,7 @@ class FakeLinks:
 def with_links(services, links, env="production"):
     services.documents = links
     settings = Settings(_env_file=None, jwt_secret=SECRET, app_env=env)
-    return TestClient(create_app(settings, services))
+    return TestClient(create_app(settings, services), client=("127.0.0.1", 50000))
 
 
 def test_document_url_requires_token(services):
@@ -186,7 +193,7 @@ def test_dev_token_in_dev_mode_is_short_lived_and_valid(services):
     assert r.status_code == 200
     principal = verify_token(r.json()["token"], SECRET)
     assert principal.subject == "dev-user" and str(principal.tenant_id) == tenant
-    claims = jwt.decode(r.json()["token"], SECRET, algorithms=["HS256"])
+    claims = jwt.decode(r.json()["token"], SECRET, algorithms=["HS256"], audience=AUDIENCE)
     assert claims["exp"] - time.time() <= 3600
 
 

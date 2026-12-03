@@ -1,24 +1,26 @@
 # PROGRESS
 
-## Security hardening (2026-12-03), in progress
+## Security hardening (2026-12-03), complete
 
-- **Done:** M2 unicode guardrail bypass fixed and pushed (`c4dc43c`): NFKC, invisible-character
-  removal, Cyrillic/Greek look-alike mapping; 13 new tests; 406 tests pass; guardrail 14/14 gated.
-- **Approved by the user, still to do (Red/Green TDD each):**
-  1. M1: Redis rate limiting on `/v1/ask`, `/v1/matrix` (and `/v1/search`) keyed by
-     (tenant, subject), 429 + Retry-After; cap concurrent matrix streams and stored matrices per owner.
-  2. M3: delimit each passage as untrusted data in the prompts (`engine/answer.py`), strip delimiter
-     look-alikes; reject digit-free sentences with low overlap with the cited passage and spelled-out
-     numbers; keep valid financial text working; re-run the live eval and `evals/gate.py`.
-  3. L1: dev-token route refuses non-loopback hosts. L5: `MatrixStore` keyed by (tenant, subject).
-     L6: JWT requires `iss`/`aud`/`iat` with a lifetime cap; update dev-token minting and tests.
-  4. A1/A2: project `permissions` block and a non-blocking PreToolUse security hook in
-     `.claude/settings.json` (keep existing plugin entries); re-run AgentShield (was A, 98/100).
-  5. M4 stays a roadmap item in `docs/SECURITY.md`.
-  6. Full gate, update `docs/SECURITY.md` and this file, commit
-     `fix(security): harden guardrail unicode handling, rate limiting, JWT, and Claude config`,
-     push, and confirm all 4 GitHub Actions jobs are green.
-
+All approved fixes from the Session 6 audit are in (Red/Green TDD each; details in `docs/SECURITY.md`).
+- **M2** unicode guardrail bypass (`c4dc43c`): NFKC, invisible-character removal, look-alike mapping.
+- **M1** Redis rate limiting (`arthalens_api/ratelimit.py`): fixed window per endpoint, tenant and
+  user; `/v1/ask` 20/min, `/v1/search` 60/min, `/v1/matrix` 10/h (settings `RATE_LIMIT_*`); 429 with
+  `Retry-After`; 503 when Redis is unreachable (fails closed). The API now needs Redis running.
+- **M3** untrusted passages: `<source id="Cn">` fences a passage cannot close or open, control and
+  format characters stripped, system prompt marks them untrusted, answers may not add links/emails
+  the cited filing lacks. Residual (documented): digit-free injected claims.
+- **L1** dev token only on loopback (route and caller). **L5** matrices keyed by `(tenant_id,
+  subject)`. **L6** JWT `iss`/`aud`/`iat` required, 12 h cap; `auth.mint_token` issues dev/test tokens.
+- **A1/A2** `.claude/settings.json` permissions (allow/ask/deny) plus non-blocking
+  `.claude/hooks/secret-guard.mjs` PreToolUse and Stop hooks. AgentShield: **A, 100/100, 0 findings**
+  (was A 98).
+- **M4** stays a production roadmap item (external anchor for the audit hash chain).
+- Verified: ruff, bandit, mypy clean; pytest 445 passed; pipelines 142 passed; engine eval guardrail
+  1.000 (14) and maths 1.000; `evals/gate.py` PASSED; web tsc, vitest 30/30, build OK.
+- Not re-run: the live Gemini answer eval (`evals/results/answers.json` predates M2/M3, so the gate
+  still lists the two M2 items as reported gaps). **Next task:** re-run
+  `uv run python evals/run_answer_eval.py` then `evals/gate.py` to refresh the live numbers.
 
 ## Session 6: Security, evals, demo and CI (2026-12-02)
 

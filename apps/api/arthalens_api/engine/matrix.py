@@ -190,22 +190,26 @@ class MatrixRunner:
         }
 
 
+Owner = tuple[uuid.UUID | None, str]  # (tenant_id, user subject)
+
+
 class MatrixStore:
     """Finished matrices, kept briefly so /export rebuilds from server-side results only.
-    Owner-scoped: another user's matrix id returns nothing."""
+    Owner-scoped by (tenant_id, user) (finding L5): another user's or another tenant's
+    matrix id returns nothing."""
 
     def __init__(
         self, ttl_seconds: float = 3600, clock: Callable[[], float] = time.monotonic
     ) -> None:
         self.ttl, self.clock = ttl_seconds, clock
-        self._items: dict[uuid.UUID, tuple[str, float, dict[str, Any]]] = {}
+        self._items: dict[uuid.UUID, tuple[Owner, float, dict[str, Any]]] = {}
 
-    def put(self, matrix_id: uuid.UUID, owner: str, result: dict[str, Any]) -> None:
+    def put(self, matrix_id: uuid.UUID, owner: Owner, result: dict[str, Any]) -> None:
         now = self.clock()
         self._items = {k: v for k, v in self._items.items() if now - v[1] <= self.ttl}
         self._items[matrix_id] = (owner, now, result)
 
-    def get(self, matrix_id: uuid.UUID, owner: str) -> dict[str, Any] | None:
+    def get(self, matrix_id: uuid.UUID, owner: Owner) -> dict[str, Any] | None:
         item = self._items.get(matrix_id)
         if item is None or item[0] != owner or self.clock() - item[1] > self.ttl:
             return None

@@ -42,6 +42,13 @@ class Settings(BaseSettings):
     qdrant_api_key: SecretStr = SecretStr("")
     qdrant_collection: str = "filings_v1"
     reranker_url: str = "http://127.0.0.1:8002"
+    redis_host: str = "127.0.0.1"
+    redis_port: int = 6379
+    redis_password: SecretStr = SecretStr("")
+    # Per (tenant, user) request limits (security finding M1)
+    rate_limit_ask_per_minute: int = 20
+    rate_limit_search_per_minute: int = 60
+    rate_limit_matrix_per_hour: int = 10
     # Base URL of the web app, used for citation links inside Excel exports
     app_base_url: str = "http://localhost:5173"
     # NSE EQUITY_L.csv, used to recognise listed companies we have not indexed
@@ -93,3 +100,9 @@ class Settings(BaseSettings):
 
     def ingest_database_url(self, name: str | None = None) -> URL:
         return self._database_url("arthalens_ingest", self.arthalens_ingest_password, name)
+
+    def redis_url(self) -> str:
+        from urllib.parse import quote
+
+        password = quote(self.redis_password.get_secret_value(), safe="")
+        return f"redis://:{password}@{self.redis_host}:{self.redis_port}/0"
