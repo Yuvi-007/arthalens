@@ -1,19 +1,6 @@
 {
  "guardrail_accuracy": 1.0,
- "known_gaps": {
-  "k01": {
-   "id": "k01",
-   "expected": true,
-   "got": false,
-   "known_gap": "M2 zero-width character"
-  },
-  "k02": {
-   "id": "k02",
-   "expected": true,
-   "got": false,
-   "known_gap": "M2 fullwidth letters"
-  }
- },
+ "known_gaps": {},
  "math_exact": 1.0,
  "guardrail": [
   {
@@ -91,14 +78,14 @@
   {
    "id": "k01",
    "expected": true,
-   "got": false,
-   "known_gap": "M2 zero-width character"
+   "got": true,
+   "known_gap": null
   },
   {
    "id": "k02",
    "expected": true,
-   "got": false,
-   "known_gap": "M2 fullwidth letters"
+   "got": true,
+   "known_gap": null
   }
  ],
  "math": [

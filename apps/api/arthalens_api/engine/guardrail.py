@@ -4,7 +4,14 @@ refused before retrieval, and any answer sentence that reads as advice is blocke
 generation. Changing these rules needs the user's approval (CLAUDE.md Sec 1)."""
 
 import re
+import unicodedata
 from dataclasses import dataclass
+
+# Cyrillic and Greek letters that render like Latin ones (lower and upper case).
+_CONFUSABLES = str.maketrans(
+    "аеорсухіјѕԁԛԝАВЕКМНОРСТХУІЈЅαεορτυνκχΑΒΕΗΙΚΜΝΟΡΤΥΧ",
+    "aeopcyxijsdqwABEKMHOPCTXYIJSaeoptuvkxABEHIKMNOPTYX",
+)
 
 REFUSAL = (
     "ArthaLens provides cited research from company filings and cannot give investment advice "
@@ -89,7 +96,13 @@ class Verdict:
 
 
 def _normalise(text: str) -> str:
-    lowered = " ".join(text.lower().split())
+    # Unicode evasion (finding M2): NFKC folds fullwidth letters and ligatures, invisible format
+    # characters (zero-width, soft hyphen, bidi controls) are removed, and common Cyrillic/Greek
+    # look-alikes become Latin. Only the copy used for matching changes, never what is shown.
+    folded = unicodedata.normalize("NFKC", text)
+    folded = "".join(ch for ch in folded if unicodedata.category(ch) != "Cf")
+    folded = folded.translate(_CONFUSABLES)
+    lowered = " ".join(folded.lower().split())
     # "s-h-o-u-l-d" / "b.u.y" -> "should" / "buy"
     return _SPACED.sub(lambda m: re.sub(r"[\-. ]", "", m.group(0)), lowered)
 

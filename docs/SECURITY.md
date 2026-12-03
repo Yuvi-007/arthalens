@@ -42,7 +42,7 @@ project's Claude Code configuration. Local development deployment; nothing is in
 | ID | Severity | Finding | Status |
 | :--- | :--- | :--- | :--- |
 | M1 | Medium | No rate limiting or global LLM/embedding concurrency cap | **Open: needs approval** (touches auth/session handling) |
-| M2 | Medium | Guardrail bypass with zero-width or fullwidth characters (reproduced) | **Open: needs approval** (guardrail change) |
+| M2 | Medium | Guardrail bypass with zero-width or fullwidth characters (reproduced) | **Fixed** (NFKC, invisible-character removal, look-alike mapping; 13 new tests) |
 | M3 | Medium | Prompt injection only partly contained: digit-free sentences, numbers from another metric, spelled-out numbers, unlisted advice phrasing (reproduced) | **Open: needs approval** (validator/guardrail change) |
 | M4 | Medium | Audit hash chain has no external anchor | **Open:** design item (export head hash to write-once storage) |
 | L1 | Low | Dev token mints any tenant; only safe while bound to localhost | **Open: needs approval** (auth) |

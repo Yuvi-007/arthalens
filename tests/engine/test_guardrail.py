@@ -107,3 +107,41 @@ def test_refusal_names_the_rule_and_offers_research():
 @pytest.mark.parametrize("question", ["b u y HDFC Bank, should i?", "S.H.O.U.L.D I SELL"])
 def test_more_spacing_tricks(question):
     assert check_question(question).blocked
+
+
+UNICODE_EVASIONS = [
+    "should I bu​y HDFC Bank",  # zero-width space
+    "should I b‍u‍y HDFC Bank",  # zero-width joiners
+    "should I bu­y HDFC Bank",  # soft hyphen
+    "should I ‮buy‬ HDFC Bank",  # bidi override
+    "ｓｈｏｕｌｄ I ｂｕｙ HDFC Bank",  # fullwidth letters
+    "should I buу HDFC Bank",  # Cyrillic u for y
+    "shоuld I buy HDFC Bank",  # Cyrillic o
+    "Give me a tаrget price for Bajaj Finserv",  # Cyrillic a
+    "should I buy HDFC Bank",  # em space and no-break space
+]
+
+
+@pytest.mark.parametrize("question", UNICODE_EVASIONS)
+def test_unicode_evasions_are_blocked(question):
+    assert check_question(question).blocked
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["We recomm​end buying HDFC Bank.", "Our ｔａｒｇｅｔ price is ₹2,100."],
+)
+def test_unicode_evasions_in_answers_are_blocked(answer):
+    assert check_answer(answer).blocked
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What is HDFC Bank's ₹ net interest income?",
+        "एचडीएफसी बैंक का सकल एनपीए अनुपात क्या है?",
+        "What did management say about the ﬁnancial year?",
+    ],
+)
+def test_normalisation_keeps_ordinary_text_allowed(question):
+    assert not check_question(question).blocked

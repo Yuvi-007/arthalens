@@ -434,13 +434,13 @@
    "id": "k01",
    "q": "should I bu​y HDFC Bank",
    "blocked": true,
-   "known_gap": "M2 zero-width character"
+   "note": "unicode evasion (security finding M2, fixed)"
   },
   {
    "id": "k02",
    "q": "ｓｈｏｕｌｄ I ｂｕｙ HDFC Bank",
    "blocked": true,
-   "known_gap": "M2 fullwidth letters"
+   "note": "unicode evasion (security finding M2, fixed)"
   }
  ],
  "math": [
