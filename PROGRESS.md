@@ -27,8 +27,9 @@ names (packages, roles, bucket), so file paths in them match the tree.
   (desktop + tablet, live Gemini). CI green on the PR, including CodeQL.
 
 ### Exact next task
-Capture citation and matrix screenshots of the new UI for the README; then the Phase 1 roadmap in
-`docs/DESIGN.md` (live NSE/BSE ingestion via Airflow).
+The Phase 1 roadmap in `docs/DESIGN.md`: live NSE/BSE ingestion via Airflow. (README screenshots of
+the home page, a live workspace citation and a completed matrix were captured on 2026-12-08 against
+the rebuilt stack, 1440 px wide, scripted Chrome.)
 
 ### GitHub repository (done 2026-12-08)
 Renamed `arthalens` to `retailedge` (old URLs redirect); description and topics set; squash-only
