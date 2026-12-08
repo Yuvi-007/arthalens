@@ -15,7 +15,7 @@ test("build a matrix, open a cell's source, move with the keyboard, export to Ex
   // HDFC Bank row: the YoY figure comes from the sandbox, not the model.
   const hdfcRow = page.getByRole("row", { name: /HDFC Bank/ });
   await expect(hdfcRow).toContainText("4.66%");
-  await expect(hdfcRow).toContainText("sandbox:");
+  await expect(hdfcRow).toContainText("worked out:");
   // Bajaj Finserv has no prior-year net profit fact: shown honestly, not invented.
   await expect(page.getByRole("row", { name: /Bajaj Finserv/ })).toContainText("Not disclosed");
 

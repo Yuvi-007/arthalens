@@ -12,7 +12,9 @@ labels, routes, `/?cite=` links and citation maths unchanged; no `apps/api` chan
 - One shared navbar (`src/site/chrome.css`) for site and app; in the app it carries the
   Question/Matrix switch. Black pill buttons, pill segmented controls.
 - Workspace: large ask box, example cards, info cards. Matrix: numbered builder card, pill
-  checkboxes, action bar, rounded grid with gold citation pills, empty state.
+  checkboxes, action bar, rounded grid with gold citation pills. Plain-English 3-step flow (pick
+  companies = rows, choose what to compare = columns, build the table), "exact figure" vs "short
+  answer" tags, removable custom question chips, live preview of the table before running.
 - Verified: tsc clean, Vitest 57/57, build OK, Playwright E2E desktop + tablet, visual pass in
   light and dark.
 - CLAUDE.md "Color & Depth" line still describes the old obsidian/indigo look; update it.

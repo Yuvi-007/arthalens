@@ -1,4 +1,4 @@
-import { FileSpreadsheet } from "lucide-react";
+import { FileSpreadsheet, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Company, type DocLink, exportMatrix, type MatrixColumn, runMatrix, shortLabel } from "../lib/api";
 import { parseCitation } from "../lib/citation";
@@ -104,6 +104,10 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
   const toggleColumn = (preset: MatrixColumn) =>
     setColumns((prev) => (prev.some((c) => c.id === preset.id) ? prev.filter((c) => c.id !== preset.id) : [...prev, preset].slice(0, 8)));
 
+  const customColumns = columns.filter((c) => !PRESETS.some((p) => p.id === c.id));
+  const chip =
+    "flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-sm transition-colors hover:border-[var(--line-strong)] has-[:checked]:border-[var(--ink)] has-[:checked]:bg-[var(--ink)] has-[:checked]:text-[var(--bg)]";
+
   return (
     <div className="space-y-6">
       <header className="flex items-end justify-between gap-6">
@@ -113,8 +117,9 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
             Research Matrix
           </p>
           <h1 className="text-[clamp(32px,4vw,52px)] font-[560] leading-[1.02] tracking-[-0.045em]">Compare companies side by side</h1>
-          <p className="mt-3 max-w-[60ch] text-[15px] text-[var(--ink-muted)]">
-            Pick companies and columns, run it, and every cell fills in with a cited figure or answer. Export keeps the sources.
+          <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--ink-muted)]">
+            Build a table from company filings in three steps. Each company is a row, each thing you want to know is a column,
+            and every answer links to the page it came from.
           </p>
         </div>
         <span className="hidden sm:block">
@@ -123,15 +128,16 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
       </header>
 
       <div className="rounded-[24px] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
-        <div className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-10">
-          <fieldset className="min-w-0 space-y-3">
-            <legend className="mb-3 flex items-center gap-2 text-[13px] font-semibold">
+        <div className="grid gap-8 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-10">
+          <fieldset className="min-w-0">
+            <legend className="flex items-center gap-2 text-[15px] font-semibold">
               <span className="num grid h-5 w-5 place-items-center rounded-full bg-[var(--ink)] text-[10px] text-[var(--bg)]" aria-hidden="true">1</span>
-              Companies
+              Pick companies
             </legend>
+            <p className="mb-3 mt-1 text-[13px] text-[var(--ink-muted)]">These become the rows of your table.</p>
             <div className="flex flex-wrap gap-2">
               {companies.map((c) => (
-                <label key={c.isin} className="flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-sm transition-colors hover:border-[var(--line-strong)] has-[:checked]:border-[var(--ink)] has-[:checked]:bg-[var(--ink)] has-[:checked]:text-[var(--bg)]">
+                <label key={c.isin} className={chip}>
                   <input
                     type="checkbox"
                     className="accent-[var(--amber)]"
@@ -150,22 +156,40 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
               ))}
             </div>
           </fieldset>
-          <fieldset className="min-w-0 space-y-3">
-            <legend className="mb-3 flex items-center gap-2 text-[13px] font-semibold">
+          <fieldset className="min-w-0">
+            <legend className="flex items-center gap-2 text-[15px] font-semibold">
               <span className="num grid h-5 w-5 place-items-center rounded-full bg-[var(--ink)] text-[10px] text-[var(--bg)]" aria-hidden="true">2</span>
-              Columns
+              Choose what to compare
             </legend>
+            <p className="mb-3 mt-1 text-[13px] text-[var(--ink-muted)]">
+              These become the columns, up to 8. <span className="font-medium text-[var(--ink)]">Exact figure</span> reads the number straight from the
+              results table. <span className="font-medium text-[var(--ink)]">Short answer</span> is a few sentences with sources.
+            </p>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => (
-                <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-sm transition-colors hover:border-[var(--line-strong)] has-[:checked]:border-[var(--ink)] has-[:checked]:bg-[var(--ink)] has-[:checked]:text-[var(--bg)]">
+                <label key={p.id} className={chip}>
                   <input type="checkbox" className="accent-[var(--amber)]" checked={columns.some((c) => c.id === p.id)} onChange={() => toggleColumn(p)} />
                   {p.label}
-                  <span className="text-xs opacity-60">{p.kind === "metric" ? "reported figure" : "cited answer"}</span>
+                  <span className="text-xs opacity-60">{p.kind === "metric" ? "exact figure" : "short answer"}</span>
                 </label>
+              ))}
+              {customColumns.map((c) => (
+                <span key={c.id} className="flex items-center gap-2 rounded-full border border-[var(--ink)] bg-[var(--ink)] py-2 pl-3.5 pr-2 text-sm text-[var(--bg)]">
+                  {c.label}
+                  <span className="text-xs opacity-60">your question</span>
+                  <button
+                    type="button"
+                    onClick={() => setColumns((prev) => prev.filter((x) => x.id !== c.id))}
+                    aria-label={`Remove column: ${c.label}`}
+                    className="grid h-5 w-5 place-items-center rounded-full text-[13px] leading-none opacity-70 hover:bg-[var(--bg)]/15 hover:opacity-100"
+                  >
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                </span>
               ))}
             </div>
             <form
-              className="flex gap-2 pt-1"
+              className="mt-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 const prompt = custom.trim();
@@ -174,24 +198,30 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
                 setCustom("");
               }}
             >
-              <label htmlFor="custom-column" className="sr-only">
-                Add a question column
+              <label htmlFor="custom-column" className="mb-2 block text-[13px] font-medium">
+                Or ask your own question
               </label>
-              <input
-                id="custom-column"
-                value={custom}
-                onChange={(e) => setCustom(e.target.value)}
-                placeholder="Add a question column, e.g. What did management say about margins?"
-                className="min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-sm outline-none focus:border-[var(--ink)]"
-              />
-              <button type="submit" className="shrink-0 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-4 text-sm font-medium hover:border-[var(--ink)]">
-                Add column
-              </button>
+              <div className="flex gap-2">
+                <input
+                  id="custom-column"
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value)}
+                  placeholder="e.g. What did management say about margins?"
+                  className="min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-sm outline-none focus:border-[var(--ink)]"
+                />
+                <button type="submit" className="shrink-0 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-4 text-sm font-medium hover:border-[var(--ink)]">
+                  Add column
+                </button>
+              </div>
             </form>
           </fieldset>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] px-6 py-4">
+          <span className="mr-1 flex items-center gap-2 text-[15px] font-semibold">
+            <span className="num grid h-5 w-5 place-items-center rounded-full bg-[var(--ink)] text-[10px] text-[var(--bg)]" aria-hidden="true">3</span>
+            Build the table
+          </span>
           <button
             type="button"
             onClick={() => void run()}
@@ -204,13 +234,22 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
             type="button"
             onClick={() => matrixId && exportMatrix(matrixId, token).catch((e: Error) => setError(e.message))}
             disabled={!matrixId || running}
+            title={matrixId ? undefined : "Run the matrix first"}
             className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-5 text-sm font-medium hover:border-[var(--ink)] disabled:opacity-35"
           >
             <FileSpreadsheet size={15} aria-hidden="true" className="text-[var(--emerald)]" />
             Export to Excel
           </button>
-          <span className="num ml-auto text-[11px] text-[var(--ink-muted)]">
-            {shownRows.length * columns.length} cells · question cells are paced for the model's rate limit
+          <span className="ml-auto text-[13px] text-[var(--ink-muted)]">
+            {!shownRows.length || !columns.length ? (
+              "Pick at least one company and one column."
+            ) : (
+              <>
+                {shownRows.length} {shownRows.length === 1 ? "company" : "companies"} × {columns.length} {columns.length === 1 ? "column" : "columns"} ={" "}
+                <span className="font-semibold text-[var(--ink)]">{shownRows.length * columns.length} cells</span>
+                {columns.some((c) => c.kind === "question") ? ". Short answers take a few seconds each." : "."}
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -261,7 +300,7 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
                             ) : (
                               <span className="line-clamp-4 leading-relaxed">{cell.sentences?.map((s) => s.text).join(" ")}</span>
                             )}
-                            {cell.formula ? <span className="num mt-1 block text-[11px] text-[var(--ink-muted)]">sandbox: {cell.formula}</span> : null}
+                            {cell.formula ? <span className="num mt-1 block text-[11px] text-[var(--ink-muted)]">worked out: {cell.formula}</span> : null}
                             <span className="mt-2 flex flex-wrap gap-1">
                               {cell.citations.map((raw) => {
                                 const cite = parseCitation(raw);
@@ -292,13 +331,54 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
           </table>
         </div>
       ) : (
-        <div className="grid place-items-center gap-3 rounded-[24px] border border-dashed border-[var(--line-strong)] px-6 py-14 text-center text-[14px] text-[var(--ink-muted)]">
-          <IsoIcon kind="bars" size={72} />
-          Choose companies and columns, then press Run matrix. Cells fill in one by one.
-        </div>
+        <section aria-labelledby="preview-title" className="rounded-[24px] border border-dashed border-[var(--line-strong)] p-5">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="preview-title" className="text-[15px] font-semibold">
+              Preview of your table
+            </h2>
+            <p className="text-[13px] text-[var(--ink-muted)]">Press Run matrix and the empty cells fill in one by one.</p>
+          </div>
+          {shownRows.length && columns.length ? (
+            <div className="overflow-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)]">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" className="min-w-40 border-b border-[var(--line)] bg-[var(--surface-2)] px-4 py-2.5 text-left text-[12px] font-semibold text-[var(--ink-muted)]">
+                      Company
+                    </th>
+                    {columns.map((c) => (
+                      <th key={c.id} scope="col" className="min-w-44 border-b border-l border-[var(--line)] bg-[var(--surface-2)] px-4 py-2.5 text-left text-[12px] font-semibold text-[var(--ink-muted)]">
+                        {c.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shownRows.map((row) => (
+                    <tr key={row.isin}>
+                      <th scope="row" className="border-b border-[var(--line)] px-4 py-3 text-left font-semibold">
+                        {row.name.replace(/\s+Limited$/, "")}
+                      </th>
+                      {columns.map((c) => (
+                        <td key={c.id} className="border-b border-l border-[var(--line)] px-4 py-3">
+                          <span className="block h-3 w-2/3 rounded-full bg-[var(--surface-3)]" aria-label="Empty until you run" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="grid place-items-center gap-3 py-10 text-center text-[14px] text-[var(--ink-muted)]">
+              <IsoIcon kind="bars" size={64} />
+              Pick at least one company and one column to see your table here.
+            </div>
+          )}
+        </section>
       )}
       {Object.keys(cells).length ? (
-        <p className="text-xs text-[var(--ink-muted)]">Arrow keys move between cells; Enter opens the first source of a cell.</p>
+        <p className="text-xs text-[var(--ink-muted)]">Click a gold tag to open the page a figure came from. Arrow keys move between cells; Enter opens the first source.</p>
       ) : null}
     </div>
   );
