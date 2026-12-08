@@ -39,7 +39,7 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 
 ### Concrete UI Rules
 - **Typography:** `Mona Sans Variable` (width axis: wide for display, normal for UI) with `Martian Mono Variable` (`font-variant-numeric: tabular-nums`, the `.num` class) for all ₹ Crores figures, percentages and citation badges; `Tiro Devanagari Hindi` only for the अर्थ glyph in the wordmark.
-- **Color & Depth:** Refined obsidian/slate dark mode (and crisp paper-white light mode) with subtle 1px hairline borders (`border-white/10`), restrained semantic accents (emerald for positive deltas, amber for citations, crimson for risk flags), and subtle glassmorphic command bars—never loud gradients.
+- **Color & Depth:** Light paper (`#f5f5f4`) with near-black ink by default, plus an optional graphite dark mode; chrome (silver) and gold accents for the isometric 3D art (`src/site/iso.tsx`), gold (`--amber`) for citations, emerald for positive deltas, crimson for risk flags. Black pill buttons, subtle 1px hairline borders, soft shadows and a glassy navbar—never loud gradients.
 - **Signature Interactions:**
   - **Split-Screen Citation Sync:** Clicking `[HDFC-Q3:p14]` smoothly scrolls the right-hand S3 PDF viewer to page 14 and animates a translucent amber bounding box over the exact source paragraph.
   - **Research Matrix Grid:** Sticky company columns, live streaming shimmer cells via SSE, inline confidence/citation pills, and one-click `.xlsx` export.
