@@ -1,5 +1,38 @@
 # PROGRESS
 
+## Rebrand to RetailEdge and repo cleanup (2026-12-08), branch `chore/rebrand-retailedge`
+
+The project was called ArthaLens until this entry; older entries below were rewritten to the new
+names (packages, roles, bucket), so file paths in them match the tree.
+- **Renamed:** Python packages `retailedge_api`, `retailedge_pipelines`, `retailedge_reranker`;
+  uv/pnpm project names; Postgres DB `retailedge` and roles `retailedge_owner/app/ingest`;
+  `RETAILEDGE_*_PASSWORD` env vars; S3 bucket `retailedge-bronze`; Compose project `retailedge`
+  (new volumes); JWT `iss=retailedge`, `aud=retailedge-api`; web copy, SEO, `index.html`,
+  `retailedge:theme:v1` localStorage key, `retailedge-matrix-*.xlsx` export. Migrations 0001/0002
+  edited in place (pre-release; the audit-chain genesis seed changed with them). Qdrant collection
+  `filings_v1` unchanged. Saved theme choices under the old key are not migrated.
+- **Wordmark:** the अर्थ glyph is replaced by a rising-bars mark (favicon shape, gold centre bar);
+  Tiro Devanagari dropped.
+- **Removed:** `docs/media/arthalens-demo.mp4` + poster and the three old `docs/screenshots/`
+  (old dark UI and old name); unused web deps `class-variance-authority`, `clsx`,
+  `tailwind-merge`, `shadcn`, `openapi-typescript`, `@fontsource/tiro-devanagari-hindi`; unused
+  `find_text` in `pipelines/retailedge_pipelines/locate.py`.
+- **Docs:** README rewritten (features, Mermaid architecture, stack, quick start, API, testing,
+  layout, security); the design spec and roadmap moved to `docs/DESIGN.md`; CLAUDE.md typography
+  and handoff rules updated.
+- **Verified locally:** ruff, bandit, mypy clean; pytest `tests/engine` + `tests/api` 288 passed
+  (no database needed); web tsc clean, Vitest 57/57, build OK; new home screenshot.
+- **Not verified locally:** `tests/db`, seed ingestion and Playwright E2E. The local `.env` still
+  has the old `ARTHALENS_*` keys, so the stack could not be rebuilt under the new names. CI
+  provisions Postgres from `init.sh` + migrations and covers the DB tests.
+
+### Exact next task
+Rename the three `ARTHALENS_*_PASSWORD` keys and `POSTGRES_DB` in `.env`, then
+`docker compose -p arthalens stop`, `docker compose -f infra/docker-compose.yml up -d`,
+`uv run alembic upgrade head`, the storage command, seed ingestion, `uv run pytest` and
+`pnpm --filter web e2e`; capture citation and matrix screenshots for the README. Optionally rename
+the GitHub repository and update the CI badge URL.
+
 ## Frontend v3 restyle (2026-12-08), branch `feat/frontend-v2`
 
 Restyle after a Dribbble reference (light, chrome and gold, isometric 3D). Logic, test ids,
@@ -38,7 +71,7 @@ Ground-up redesign of `apps/web`; no change to `apps/api`, endpoints, auth or ci
   growth calculator, trust results/safety/limits.
 - **SEO:** per-route title, description, canonical, OG/Twitter, BreadcrumbList JSON-LD
   (`src/lib/seo.ts`), site @graph in `index.html`, `robots.txt` and `sitemap.xml` from a Vite plugin
-  (`VITE_SITE_URL`, default `https://arthalens.app`). Workspace and matrix are `noindex`.
+  (`VITE_SITE_URL`, default `https://retailedge.app`). Workspace and matrix are `noindex`.
 - **Workspace/Matrix:** new app bar (wordmark, Question/Matrix, shortcut hints, theme), new empty
   state; Answer/Matrix/PdfViewer got class-only restyles (test ids, labels and logic unchanged).
 - Verified: tsc clean; Vitest 56/56 (routes, cite redirect, Lenis scope, navbar, palette, demo,
@@ -51,7 +84,7 @@ Ground-up redesign of `apps/web`; no change to `apps/api`, endpoints, auth or ci
 
 All approved fixes from the Session 6 audit are in (Red/Green TDD each; details in `docs/SECURITY.md`).
 - **M2** unicode guardrail bypass (`c4dc43c`): NFKC, invisible-character removal, look-alike mapping.
-- **M1** Redis rate limiting (`arthalens_api/ratelimit.py`): fixed window per endpoint, tenant and
+- **M1** Redis rate limiting (`retailedge_api/ratelimit.py`): fixed window per endpoint, tenant and
   user; `/v1/ask` 20/min, `/v1/search` 60/min, `/v1/matrix` 10/h (settings `RATE_LIMIT_*`); 429 with
   `Retry-After`; 503 when Redis is unreachable (fails closed). The API now needs Redis running.
 - **M3** untrusted passages: `<source id="Cn">` fences a passage cannot close or open, control and
@@ -102,7 +135,7 @@ All approved fixes from the Session 6 audit are in (Red/Green TDD each; details 
 - DeepEval (36 answered cases, judge `gemini-3.5-flash-lite`, same model family, so an upper bound): faithfulness mean 0.968 (94% of cases at 0.8 or above), answer relevancy mean 0.958. Telemetry to DeepEval was disabled.
 
 ### Demo video
-- `docs/media/arthalens-demo.mp4` (20.4 s, 1920x1080, 30 fps, 612 frames, AAC audio) recorded from
+- `docs/media/retailedge-demo.mp4` (20.4 s, 1920x1080, 30 fps, 612 frames, AAC audio) recorded from
   the live app with Playwright: question -> cited answer -> amber box on the HDFC filing -> Research
   Matrix -> Excel export. Title cards use the app's own fonts; music synthesised locally at 100 BPM.
   Stills reviewed; fixed a fallback font, a mistimed cut and two crops before the final render.
@@ -311,7 +344,7 @@ Session 4: add `GEMINI_API_KEY` and run the golden questions end to end; enforce
 
 ## Session 2: Seed-first ingestion (2026-12-02)
 
-### Built (`pipelines/arthalens_pipelines/`)
+### Built (`pipelines/retailedge_pipelines/`)
 - **Entity master:** HDFC Bank `INE040A01034` and Bajaj Finserv `INE918I01026`, ISINs and NSE
   listing dates from NSE's `EQUITY_L.csv`, with ISIN check-digit validation. BSE codes are left out
   until verified from an exchange source.
@@ -356,7 +389,7 @@ Session 3 plan approval (AI engine, reranker service, math sandbox, SEBI guardra
 
 ## Milestone 0.1: Ingestion role (2026-12-02)
 
-- Alembic `0002` grants `arthalens_ingest` select and insert on public documents, chunks and
+- Alembic `0002` grants `retailedge_ingest` select and insert on public documents, chunks and
   facts, plus entity master writes (column-limited updates: company name/sector, ticker `valid_to`).
   It cannot see private tenant rows, update or delete filings and facts, or touch the audit ledger.
 - The role is created by `infra/postgres/init.sh`, now idempotent. On an existing volume, run:
@@ -379,7 +412,7 @@ Session 3 plan approval (AI engine, reranker service, math sandbox, SEBI guardra
 
 ### Verified
 - 131 tests pass, including S3 and schema tests against live SeaweedFS and Postgres.
-  Coverage 90% of `apps/api/arthalens_api`.
+  Coverage 90% of `apps/api/retailedge_api`.
 - SeaweedFS: CORS, preflight, range (206/416), presigned GET, expiry, tampering.
 - Schema: tenant isolation, audit tampering, point-in-time reads, migration up/down/up, rollback.
 - Mutation check: 34 protections broken on purpose. 27 were caught at first; tests were added for 6
@@ -414,7 +447,7 @@ Session 3 plan approval (AI engine, reranker service, math sandbox, SEBI guardra
 
 ## Next task (superseded by Session 2)
 Seed-first ingestion on the 6 PDFs in `data/seed/` (gitignored), after plan approval:
-1. Pipelines connect as `arthalens_ingest`.
+1. Pipelines connect as `retailedge_ingest`.
 2. Failing tests first: SHA-256 idempotency, Docling page and box in top-left PDF points, unit
    normalizer.
 3. Seed PDF -> SeaweedFS -> Docling -> Postgres and Qdrant, then one citation resolved end to end.

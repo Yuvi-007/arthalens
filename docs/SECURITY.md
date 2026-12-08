@@ -1,4 +1,4 @@
-# ArthaLens security review and threat model (2026-12-02)
+# RetailEdge security review and threat model (2026-12-02)
 
 Scope: `apps/api`, `apps/web`, `pipelines`, `services/reranker`, `infra`, migrations and the
 project's Claude Code configuration. Local development deployment; nothing is internet-facing.
@@ -22,7 +22,7 @@ project's Claude Code configuration. Local development deployment; nothing is in
 - **Assets:** private tenant documents and chunks; the audit ledger (SEBI evidence); hand-checked
   facts; the Gemini key and database credentials; the integrity of exported workbooks.
 - **Boundaries:** browser -> API (HS256 bearer token; tenant only from the token);
-  API -> Postgres as `arthalens_app` under forced RLS; pipelines -> Postgres as `arthalens_ingest`
+  API -> Postgres as `retailedge_app` under forced RLS; pipelines -> Postgres as `retailedge_ingest`
   (public rows only); API -> Qdrant with tenant and ISIN filters on every branch;
   filing text -> LLM (untrusted input); LLM output -> user (validated, fail-closed).
 
@@ -50,7 +50,7 @@ project's Claude Code configuration. Local development deployment; nothing is in
 | L3 | Low | `/v1/search` returned internal S3 keys | **Fixed** with test |
 | L4 | Low | Whitespace-only search query returned 500 | **Fixed** (now 422) with test |
 | L5 | Low | Matrix store keyed by subject only, not tenant | **Fixed** (keyed by `(tenant_id, subject)`; test) |
-| L6 | Low | JWT lacks `iss`/`aud`/max lifetime | **Fixed** (`iss=arthalens`, `aud=arthalens-api`, `iat` required, no future `iat`, lifetime at most 12 h; tests) |
+| L6 | Low | JWT lacks `iss`/`aud`/max lifetime | **Fixed** (`iss=retailedge`, `aud=retailedge-api`, `iat` required, no future `iat`, lifetime at most 12 h; tests) |
 | L7 | Low | 16-hex citation prefix collision (about 2^64 work, own tenant only) | Accepted |
 | D1 | Low | `diskcache` pickle deserialization (CVE-2025-69872) via RAGAS, evals tooling only, no fix released | Accepted: not in API or pipelines; cache directory is local |
 | A1 | Medium | Project `.claude/settings.json` has no `permissions` block | **Fixed** (allow common `uv`/`pnpm`/read-only git and `gh run`; ask for `git push`; deny reading or editing `.env` and keys, force-push, hard reset, `git clean -fd`, `sudo`, `ssh`/`scp`, `dd`, recursive root deletes) |

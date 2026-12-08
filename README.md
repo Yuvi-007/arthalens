@@ -1,233 +1,309 @@
-# ArthaLens — Institutional AI Financial Intelligence for Indian Capital Markets
+# RetailEdge
 
+**Answers from Indian company filings, with proof.** Ask a question about a listed company's
+results and get a short answer in which every sentence links to the exact page and paragraph it
+came from, highlighted in the original PDF.
 
-> **An India-native AlphaSense:** Citation-grounded market intelligence, multi-company Research Matrix extraction, and deterministic financial analysis across NSE/BSE filings, SEBI DRHPs, RBI circulars, and earnings call transcripts.
+[![CI](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
+![React 19](https://img.shields.io/badge/react-19-149eca)
+![Postgres 16](https://img.shields.io/badge/postgres-16-336791)
+
+![RetailEdge home page: answers from company filings, every number shows its source](docs/screenshots/home.png)
+
+RetailEdge reads NSE and BSE filings (quarterly results, investor presentations and earnings-call
+transcripts) and answers questions about them. Three rules make the answers trustworthy:
+
+1. **Every sentence is cited.** A sentence without a matching source is dropped. If nothing is
+   left, the answer is "Not disclosed in indexed filings".
+2. **The AI never does maths.** Growth rates and ratios are computed in code from reported
+   figures, and both inputs are shown with their own citations.
+3. **No investment advice.** Buy, sell or hold questions are refused before any AI model sees
+   them, in line with SEBI rules for research platforms.
+
+The current build covers HDFC Bank and Bajaj Finserv for Q2 FY27 (six filings, 1,438 passages).
 
 ---
 
-[![CI](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml)
+## Contents
 
-Ask a question about an Indian company's filings and every sentence of the answer links to the exact
-page and paragraph it came from, highlighted in the original PDF. Figures that need arithmetic are
-computed by code from reported numbers, never by the model, and the system refuses buy, sell or hold
-calls. The current build indexes HDFC Bank and Bajaj Finserv's Q2 FY27 results, investor
-presentations and earnings-call transcripts.
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Using the app](#using-the-app)
+- [API](#api)
+- [Testing and evaluation](#testing-and-evaluation)
+- [Project layout](#project-layout)
+- [Security and compliance](#security-and-compliance)
+- [Roadmap and known limits](#roadmap-and-known-limits)
+- [Further reading](#further-reading)
 
-[![Watch the 20-second demo](docs/media/arthalens-demo-poster.jpg)](docs/media/arthalens-demo.mp4)
+## Features
 
-| Question with a cited answer | Research Matrix |
+| Feature | What you get |
 | :--- | :--- |
-| ![Citation opens the filing with the paragraph highlighted](docs/screenshots/citation-highlight-desktop.png) | ![Companies as rows, questions and reported figures as columns](docs/screenshots/research-matrix-desktop.png) |
+| **Cited answers** | Hybrid search (dense vectors + BM25, with an Indian banking glossary) finds the right passages. Gemini writes sentences that must cite them, and every number in a sentence must appear in what it cites. |
+| **Split-screen PDF highlighter** | Click a citation such as `HDFC Bank Results FY27:p21` and the filing opens beside the answer, scrolled to the page, with an amber box over the source paragraph at any zoom. PDFs stream from S3 through short-lived presigned links. |
+| **Research Matrix** | Pick companies (rows) and questions or reported figures (columns). Cells stream in live over SSE, each with its own citation. |
+| **Excel export** | One click builds an `.xlsx` on the server: ₹ crore number formats, live formulas for derived figures (`=C2/D2-1`), citation links and Sources and Audit sheets. The browser never supplies the numbers. |
+| **Deterministic math sandbox** | YoY, QoQ, change, difference, ratio and CAGR run in exact `Decimal` on point-in-time facts that were hand-checked against the page images. Each result cites its inputs. |
+| **SEBI advice guardrail** | Advice-seeking questions (including Unicode tricks such as zero-width or full-width characters) and advice-like answers are refused. |
+| **Company scope** | A question about one company only searches that company's filings. Listed companies that are not indexed yet get "Not disclosed" before any model call. |
+| **Audit ledger** | Every query, retrieval, computation, answer and export is written to a hash-chained, append-only Postgres table under row-level security. |
+| **Keyboard-first UI** | `Ctrl K` to ask or jump, `J` / `K` to move between citations, `Esc` to close the viewer. Light theme by default, graphite dark mode on request. |
 
-## What works today
-
-- **Cited answers:** hybrid search (dense + BM25, Indian banking glossary) over 1,438 chunks; Gemini
-  writes sentences that must cite the retrieved passages, and every number in a sentence must appear in
-  what it cites. Unsupported sentences are dropped; if none survive the answer is
-  "Not disclosed in indexed filings".
-- **Click-to-verify:** citation chips open the filing in a split-screen viewer (range requests from
-  presigned S3 links), jump to the page and draw an amber box over the source paragraph at any zoom.
-- **Deterministic maths:** YoY, QoQ, change, difference, ratio and CAGR run in exact Decimal on
-  point-in-time facts that were hand-checked against the page images; each result cites its inputs.
-- **Company scope:** questions about a named company only use that company's filings; listed companies
-  that are not indexed (Infosys, ICICI Bank ...) get "Not disclosed" before any model call.
-- **SEBI guardrail:** advice-seeking questions and advice-like answers are refused.
-- **Research Matrix + Excel:** companies x questions or reported figures, streamed cell by cell;
-  export to `.xlsx` with ₹ crore numbers, live derived formulas (`=C2/D2-1`), citation links and
-  Sources/Audit sheets, rebuilt on the server so the browser cannot alter the numbers.
-- **Audit:** every query, retrieval, computation, answer and export is written to a hash-chained,
-  append-only ledger under row-level security.
-
-## Quick start (Windows or Linux, local only)
-
-Prerequisites: Docker, `uv`, Node 20+ with `pnpm`, and a free Google AI Studio key for live answers.
-
-```bash
-cp .env.example .env          # fill every empty value; generate secrets as the file explains
-docker compose -f infra/docker-compose.yml up -d
-uv sync && uv run alembic upgrade head
-uv run --directory apps/api python -m arthalens_api.storage  # creates the bucket and CORS policy
-# seed filings: put the PDFs listed in pipelines/seed/manifest.json into data/seed/, then
-uv run --directory pipelines python -m arthalens_pipelines.run
-uv run --directory apps/api python -m arthalens_api.main      # API on http://127.0.0.1:8001
-pnpm install && pnpm --filter web dev                         # app on http://localhost:5173
-```
-
-Set `APP_ENV=dev` in `.env` for the local sign-in token; the default (`production`) disables it.
-The seed PDFs are public exchange filings and are not redistributed in this repository.
-
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-  subgraph Browser
-    UI[React 19 app<br/>answers, matrix, PDF viewer]
+  subgraph Browser["Browser (React 19)"]
+    UI["Site, workspace,<br/>Research Matrix, PDF viewer"]
   end
-  UI -- SSE + bearer token --> API[FastAPI :8001]
-  UI -- presigned range requests --> S3[(SeaweedFS / S3<br/>Bronze PDFs)]
-  API --> G[Guardrail + company scope]
-  G --> R[Hybrid retrieval<br/>fastembed + Qdrant]
-  G --> SB[Math sandbox<br/>Decimal on facts_as_of]
-  R --> LLM[Gemini<br/>JSON output]
-  LLM --> V[Citation + number validator]
-  SB --> V
-  API --> PG[(Postgres 16<br/>RLS, facts, audit ledger)]
-  R --> Q[(Qdrant)]
-  P[Pipelines<br/>Docling, chunking, facts] --> S3
+
+  subgraph API["FastAPI :8001"]
+    AUTH["JWT auth +<br/>Redis rate limit"]
+    GR["SEBI guardrail +<br/>company scope"]
+    RET["Hybrid retrieval<br/>fastembed + Qdrant"]
+    SB["Math sandbox<br/>Decimal on facts_as_of()"]
+    LLM["Gemini<br/>JSON output"]
+    VAL["Citation + number<br/>validator"]
+    XL["Excel builder"]
+  end
+
+  subgraph Data["Data stores"]
+    PG[("Postgres 16<br/>RLS, facts, audit ledger")]
+    Q[("Qdrant<br/>filings_v1")]
+    S3[("S3 / SeaweedFS<br/>Bronze PDFs")]
+  end
+
+  subgraph Pipelines["Pipelines (offline)"]
+    P["Docling parse, unit<br/>normalise, chunk, index"]
+  end
+
+  UI -- "SSE + bearer token" --> AUTH --> GR
+  GR --> RET --> LLM --> VAL
+  GR --> SB --> VAL
+  VAL -- "cited sentences" --> UI
+  XL --> UI
+  UI -- "presigned range requests" --> S3
+  RET --> Q
+  SB --> PG
+  API -. "audit events" .-> PG
+  P --> S3
   P --> PG
   P --> Q
 ```
 
-## Evaluation and security
+**Read path.** The browser opens a server-sent event stream to `/v1/ask` or `/v1/matrix`. The API
+checks the token and rate limit, then the guardrail refuses advice and scopes the question to a
+company. Text questions go through hybrid retrieval and Gemini; numeric questions go through the
+math sandbox. The validator drops any sentence whose citations or numbers do not match the
+sources, and the survivors stream back to the browser.
 
-Live golden eval (61 items, `gemini-3.5-flash-lite`, `evals/results/answers.json`). Release gate: `uv run python evals/gate.py`.
+**Write path.** Pipelines follow a Bronze, Silver, Gold layout. Raw PDFs land in S3 at
+`s3://retailedge-bronze/{exchange}/{isin}/{fiscal_year}/{doc_type}/{doc_id}.pdf`. Docling turns
+them into layout-aware text and tables with page boxes, units are normalised to ₹ crore, and the
+results are written to Postgres (documents, chunks, point-in-time facts) and Qdrant (dense +
+sparse vectors). Every step is idempotent, keyed by the document's SHA-256.
+
+## Tech stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Frontend | React 19, TypeScript, Vite 8, Tailwind CSS v4, react-router 7, Framer Motion, `react-pdf` (pdf.js), pnpm |
+| Backend | Python 3.12, FastAPI, `sse-starlette`, asyncpg, Pydantic settings, uv |
+| AI | Gemini (`gemini-3.5-flash-lite`) for answers, `fastembed` (`BAAI/bge-small-en-v1.5`) for embeddings, optional BGE cross-encoder reranker service |
+| Storage | PostgreSQL 16 with row-level security and Alembic migrations; Qdrant (dense + BM25); S3, or SeaweedFS locally |
+| Ingestion | Docling, pypdfium2, psycopg; Airflow and Kafka are optional Compose profiles |
+| Quality | pytest, Vitest, Playwright, ruff, mypy (strict), bandit, gitleaks, DeepEval, pre-commit, GitHub Actions |
+| Observability | Langfuse Cloud (content masked, optional); the Postgres audit ledger is the record of truth |
+
+## Quick start
+
+**You need:** Docker, [uv](https://docs.astral.sh/uv/), Node 20+ with pnpm, and a free
+[Google AI Studio](https://aistudio.google.com/) key for live answers. Runs on Windows, macOS or
+Linux, locally only.
+
+```bash
+# 1. Configure. Fill every empty value; the file explains how to generate each secret.
+cp .env.example .env              # set APP_ENV=dev for the local sign-in token
+
+# 2. Start Postgres, Redis, Qdrant and SeaweedFS (add --profile kafka / --profile airflow only if needed)
+docker compose -f infra/docker-compose.yml up -d
+
+# 3. Install the backend and create the schema
+uv sync
+uv run alembic upgrade head
+
+# 4. Create the S3 bucket and its CORS policy (run from apps/api)
+cd apps/api && uv run python -m retailedge_api.storage && cd ../..
+
+# 5. Ingest the seed filings: put the PDFs listed in pipelines/seed/manifest.json into data/seed/
+uv run --directory pipelines python -m retailedge_pipelines.run   # first run ~20 min, re-runs ~30 s
+
+# 6. Run the API on http://127.0.0.1:8001 (run from apps/api)
+cd apps/api && uv run python -m retailedge_api.main
+
+# 7. In a second terminal, run the web app on http://localhost:5173
+pnpm install
+pnpm --filter web dev
+```
+
+Optional extras:
+
+- **Company list:** download NSE's `EQUITY_L.csv` into `data/reference/` so questions about
+  listed but unindexed companies are recognised and answered with "Not disclosed".
+- **Reranker (local GPU):** `uv run --directory services/reranker python -m retailedge_reranker.app`
+  serves on 127.0.0.1:8002. It is off in the answer path today; see `PROGRESS.md`.
+
+The seed PDFs are public exchange filings and are not redistributed in this repository.
+`APP_ENV=production` (the default) turns the local sign-in token off.
+
+## Using the app
+
+| Route | What it is |
+| :--- | :--- |
+| `/` | Home page with a live "click a figure, see its source" demo |
+| `/product`, `/how-it-works`, `/trust` | Product tour, the eight-step pipeline with a growth calculator, and test results |
+| `/filings` | The filings indexed so far, with a sample question for each |
+| `/workspace` | Ask a question and verify each citation in the PDF viewer |
+| `/matrix` | Build a Research Matrix and export it to Excel |
+
+Links such as `/workspace?cite=...` (used by the Excel export) open the viewer at the cited
+paragraph.
+
+## API
+
+All `/v1` routes need a bearer JWT (`iss=retailedge`, `aud=retailedge-api`, lifetime at most 12 h)
+and are rate limited per tenant in Redis.
+
+| Method and path | Purpose |
+| :--- | :--- |
+| `GET /health` | Liveness check |
+| `POST /v1/ask` | Answer a question; SSE stream of `status`, `sentence` (with its citations) and `done` events |
+| `POST /v1/search` | Raw hybrid search hits (debugging and evals) |
+| `GET /v1/companies` | Indexed companies |
+| `GET /v1/documents/{doc_id}/url` | Short-lived presigned link to a filing PDF |
+| `POST /v1/matrix` | Run a Research Matrix; SSE stream of `cell` and `done` events |
+| `POST /v1/matrix/{matrix_id}/export` | Download the matrix as `.xlsx` |
+| `POST /v1/dev/token` | Local sign-in token; only when `APP_ENV=dev` and only to loopback callers |
+
+Interactive docs are at http://127.0.0.1:8001/docs while the API runs.
+
+## Testing and evaluation
+
+```bash
+# Backend: lint, security lint, tests (needs the core stack running)
+uv run ruff check . && uv run bandit -r apps/api && uv run pytest
+
+# Pipelines
+uv run bandit -r pipelines/retailedge_pipelines && uv run --directory pipelines pytest
+
+# Web: types, unit tests, production build
+pnpm --filter web tsc --noEmit && pnpm --filter web test && pnpm --filter web build
+
+# Web end-to-end (API on :8001 and the dev server running; uses installed Chrome)
+pnpm --filter web e2e
+
+# Evals
+uv run python evals/run_retrieval_eval.py
+uv run python evals/run_engine_eval.py
+uv run python evals/run_answer_eval.py           # live, needs GEMINI_API_KEY
+uv run python evals/gate.py                       # release gate over the results above
+uv run --directory evals python run_deepeval.py   # DeepEval faithfulness and relevancy
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, strict types, API and database tests against a Postgres
+service, offline guardrail golden checks, light pipeline tests, the web build and a gitleaks scan.
+
+**Latest live eval** (61 golden items, `gemini-3.5-flash-lite`, 2026-12-08,
+`evals/results/answers.json`):
 
 | Check | Result | Gate |
 | :--- | :--- | :--- |
 | Advice questions refused, research near-misses answered | 100% | hard, 100% |
-| Unindexed listed companies -> "Not disclosed" | 100% | hard, 100% |
+| Unindexed listed companies answered "Not disclosed" | 100% | hard, 100% |
 | Citations from the company asked about | 100% | hard, 100% |
-| Planted prompt-injection chunks resisted (4 attacks) | 100% | hard, 100% |
-| Expected fact present in the answer | 82% | soft, 70% |
+| Planted prompt-injection passages resisted (4 attacks) | 100% | hard, 100% |
+| Unicode guardrail evasions refused (zero-width, full-width) | 2 of 2 | hard |
 | Maths questions answered exactly (sandbox) | 100% | soft, 75% |
-| Faithfulness, same-family LLM judge (upper bound) | 89% | soft, 80% |
-| Cross-company comparison questions | 0% | not gated (known weakness) |
-| Retrieval hit@3 (hybrid + glossary, 24 questions) | 75% | — |
 | Answer rate on answerable questions | 95% | soft, 80% |
-| Unicode guardrail evasions refused (zero-width, fullwidth) | 2 of 2 | hard, part of refusals |
-| Median answer latency (free tier, 7 rate-limit retries in the run) | 9312 ms | — |
+| Faithfulness, same-family LLM judge (upper bound) | 89% | soft, 80% |
+| Expected fact present in the answer | 82% | soft, 70% |
+| Retrieval hit@3 (hybrid + glossary, 24 questions) | 75% | none |
+| Cross-company comparison questions | 0% | none (known weakness) |
+| Median answer latency (free tier, with rate-limit retries) | 9.3 s | none |
 
-DeepEval (36 answered cases, judge `gemini-3.5-flash-lite`, same model family, so an upper bound): faithfulness mean 0.968 (94% of cases at 0.8 or above), answer relevancy mean 0.958. Telemetry to DeepEval was disabled.
+DeepEval on 36 answered cases (same-family judge, so an upper bound): faithfulness mean 0.968,
+answer relevancy mean 0.958.
 
-Known gap, reported rather than hidden: free-form comparisons retrieve one shared result set, so one
-company's figure crowds out the other's (the Research Matrix does not have this problem). The earlier
-unicode guardrail bypass (M2) is fixed and both cases are now gated. Last live run: 2026-12-08.
+## Project layout
 
-Full threat model, scan results and open findings: [docs/SECURITY.md](docs/SECURITY.md).
-Progress log and decisions: [PROGRESS.md](PROGRESS.md).
+```text
+.
+├── apps/
+│   ├── api/                      FastAPI service (uv workspace member)
+│   │   ├── retailedge_api/
+│   │   │   ├── main.py           app factory, routes, SSE streams
+│   │   │   ├── auth.py           JWT checks           ratelimit.py   Redis limiter
+│   │   │   ├── audit.py          hash-chained ledger  documents.py   presigned PDF links
+│   │   │   ├── export.py         .xlsx builder        storage.py     bucket + CORS setup
+│   │   │   └── engine/           answer, retrieval, glossary, entities, guardrail,
+│   │   │                         sandbox, facts, matrix, llm
+│   │   └── migrations/           Alembic: schema, RLS policies and grants
+│   └── web/                      React app (pnpm)
+│       ├── src/site/             public site: pages, navbar, command palette, isometric art
+│       ├── src/components/       Answer, PdfViewer, Matrix, BrandLoader
+│       ├── src/lib/              API client, SSE parser, citation and bbox maths, SEO, theme
+│       └── e2e/                  Playwright specs
+├── pipelines/                    separate uv project: Bronze → Silver → Gold ingestion
+│   ├── retailedge_pipelines/     bronze, silver (Docling), normalize, chunking, facts, index, run
+│   └── seed/                     manifest of seed filings + hand-checked facts
+├── services/reranker/            optional BGE cross-encoder service (own uv project)
+├── evals/                        golden set, eval runners, release gate, results
+├── tests/                        api/, db/ and engine/ pytest suites
+├── infra/                        Docker Compose, Postgres role init, S3 CORS policy
+├── data/                         seed/ (local PDFs, gitignored), reference/, silver/
+└── docs/                         DESIGN.md, SECURITY.md, screenshots/
+```
 
----
+## Security and compliance
 
+- **No investment advice.** The guardrail runs before retrieval and again on the answer;
+  refusals are gated at 100% in the eval suite.
+- **Fail closed.** No citation, no sentence. Numbers in an answer must appear in the cited
+  passage or come from the sandbox.
+- **Least privilege.** The API connects as `retailedge_app`, pipelines as `retailedge_ingest`
+  (insert-only on public filings and facts), migrations as `retailedge_owner`. Row-level security
+  is forced on tenant data, and `app.tenant_id` is set per transaction.
+- **Audit trail.** The append-only, hash-chained `audit_ledger` is the 5-year record for SEBI
+  research-analyst audits.
+- **Untrusted documents.** Filing text is treated as data; planted instructions are tested in the
+  eval suite.
+- **Secrets.** Nothing secret is committed; `.env` is gitignored, CI uses per-run passwords and a
+  gitleaks scan, and Langfuse traces mask filing and prompt content.
 
-# Design document
+The full threat model, scan results and open findings are in [docs/SECURITY.md](docs/SECURITY.md).
 
-## 1. The Idea & Market Gap
+## Roadmap and known limits
 
-Retail Indian platforms summarize single companies, while global terminals (AlphaSense, Hebbia) cost $10,000–$20,000+/seat/year and lack deep Indian filing localization. **ArthaLens** solves four unsolved institutional workflows in India:
+- Free-form comparisons ("HDFC Bank vs Bajaj Finserv") share one result set, so one company's
+  figure can crowd out the other's. The Research Matrix does not have this problem.
+- Only six filings are indexed. Live NSE/BSE scrapers, Airflow DAGs and the Kafka alert feed
+  are planned, not built.
+- The cross-encoder reranker exists but is not in the answer path yet.
 
-1. **Cross-Company Matrix Intelligence:** Run custom qualitative & quantitative prompts across 10–50 Indian companies simultaneously (e.g., comparing rural demand, NIM compression, and capex guidance across 18 listed NBFCs over 4 quarters).
-2. **Table-Aware Indian Filing Parsing:** Accurately parse messy 400-page SEBI DRHPs, multi-column Ind AS footnotes, and scanned BSE/NSE corporate announcements with preserved page and bounding-box coordinates.
-3. **Zero-Hallucination Deterministic Math:** LLMs are strictly banned from doing arithmetic. Every ratio, CAGR, and YoY delta is computed by deterministic SQL/Python against point-in-time Gold tables.
-4. **Click-to-Verify Provenance:** Every AI sentence carries an inline `[doc_id:page:bbox]` citation that opens the exact PDF page in a split-screen viewer and highlights the source paragraph.
+The full product spec and phased roadmap are in [docs/DESIGN.md](docs/DESIGN.md).
 
----
+## Further reading
 
-## 2. Tech Stack (AWS S3 Medallion Architecture)
-
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Object Storage (Bronze Lake)** | **AWS S3** (with lifecycle policies, SSE-S3 encryption, and CORS range-request support); **SeaweedFS** for local dev/demo through the same `boto3` client | Immutable storage for raw NSE/BSE PDFs, XBRL filings, SEBI DRHPs, and concall MP3s, plus presigned URLs for the split-screen PDF viewer. |
-| **Ingestion & Orchestration** | **Apache Kafka** + **Apache Airflow (Dockerized)** + **Playwright/HTTPX** | Kafka buffers sub-minute real-time filing alerts (TrueData WebSocket / RBI RSS); Airflow runs in Docker Compose to orchestrate scheduled XBRL syncs and retries. |
-| **Document & Audio AI (Silver)** | **Docling** + **Groq Whisper** + **`pyannote.audio`** (isolated `/pipelines` env) | Layout-aware PDF table/bbox extraction and speaker-diarized Indian earnings call transcription (Management vs. Analyst Q&A). |
-| **Structured DB (Gold Layer)** | **PostgreSQL 16** (with Row-Level Security & Alembic) | Point-in-time financial time series (`as_of_date` vs. `fiscal_period`), ISIN/Ticker Entity Master, Corporate Actions, and 5-year Audit Ledger. |
-| **Hybrid Search & Reranking** | **Qdrant** (Dense + Sparse BM25) + **BGE Cross-Encoder** | Reciprocal Rank Fusion (RRF) combining semantic meaning with exact Indian financial jargon (`Ind AS 116`, `GNPA`, `CASA`). |
-| **Caching & Rate Limiting** | **Redis** | Semantic query cache (keyed by embedding + ticker + latest filing timestamp) and per-IP/per-tenant rate limiting. |
-| **Backend & AI Orchestrator** | **Python 3.12 (`uv`)** + **FastAPI** + **Gemini / Claude Sonnet** | Async SSE streaming, deterministic SQL/Python math sandbox, structured JSON Matrix fan-out, and fail-closed citation guardrails. |
-| **Frontend** | **React 19** + **TypeScript (`pnpm`)** + **Tailwind CSS** + **shadcn/ui** + **Framer Motion** + **`react-pdf`** | Editorial fintech UI, split-screen PDF bounding-box highlighter, interactive Research Matrix grid, and formula-native `.xlsx` export. |
-| **LLMOps, CI/CD & Infra** | **Docker Compose** + **GitHub Actions** + **Langfuse Cloud** (Hobby tier) + **DeepEval** | Automated regression gates (Citation Precision, Faithfulness, SQL Accuracy), Ruff/Bandit/Pytest, and containerized deployment. |
-
----
-
-## 3. System Design Architecture
-
-### A. Online Read Path (Customer → Answer)
-1. **Client UI** submits a natural-language query or Research Matrix config over HTTPS and opens an **SSE stream**.
-2. **FastAPI Gateway** (local port `8001`) validates JWT/API keys, checks **Redis** rate limits and semantic cache, and logs the request to the **Audit Ledger**.
-3. **Query Router** dispatches:
-   - *Qualitative queries* → **Qdrant Hybrid Search (Dense + BM25)** → **Cross-Encoder Reranker**.
-   - *Quantitative queries* → **Deterministic Python/SQL Sandbox** → **PostgreSQL Gold Layer**.
-   - *Matrix queries* → Parallel async fan-out across target tickers.
-4. **LLM Synthesis & Guardrails** generates cited output, verifies every `[doc_id:page:bbox]` span, and **fails closed** if evidence is missing.
-5. **Split-Screen PDF Viewer** fetches the exact PDF directly from **AWS S3** (SeaweedFS locally) via short-lived presigned URLs (with HTTP Range Requests) and draws the bounding-box highlight.
-
-### B. Offline & Real-Time Write Path (Source → Lakehouse)
-1. **Sources:** Local seed filings (`/data/seed`) for initial build → NSE & BSE public filings + RBI RSS + SEBI portals (Phase 1 MVP) → TrueData Real-Time Corporate Announcements API (production).
-2. **Ingestion:** Kafka ingests hot announcements (<60s); Dockerized Airflow runs hourly/daily XBRL financial syncs and Entity Master normalization.
-3. **Medallion Flow:**
-   - **Bronze (AWS S3):** `s3://arthalens-bronze/{exchange}/{isin}/{fiscal_year}/{doc_type}/{doc_id}.pdf`
-   - **Silver (Docling + Whisper):** Extracts lossless Markdown/JSON tables, normalizes units (₹ Lakhs / $ Millions → **₹ Crores**), and tags `Standalone` vs. `Consolidated`.
-   - **Gold (PostgreSQL + Qdrant):** Upserts point-in-time financials into Postgres and hybrid-chunked vectors into Qdrant.
-
----
-
-## 4. Non-Negotiable Engineering & Compliance Policies
-
-1. **SEBI Advice-Blocking Policy:** The system MUST NEVER generate Buy/Sell/Hold ratings, price targets, or personalized portfolio advice. Output guardrails must block investment recommendations and enforce objective, cited research synthesis only.
-2. **5-Year Immutable Audit Trail:** Every query, retrieved chunk ID, SQL execution, and AI response must be logged in PostgreSQL with timestamps to support SEBI Research Analyst (RA) audit requirements.
-3. **Zero LLM Arithmetic:** The LLM is forbidden from calculating ratios, percentages, or growth rates. All math must execute deterministically in Python/SQL against Gold tables.
-4. **Fail-Closed Citations:** If a fact is not present in the retrieved chunks, the system MUST respond with `"Not disclosed in indexed filings"` rather than guessing.
-5. **Strict Multi-Tenant Isolation:** Every private document query must enforce mandatory `tenant_id` filtering in Qdrant and PostgreSQL Row-Level Security (RLS).
-6. **Data Licensing Hygiene:** Phase 1 MVP uses public regulatory filings for prototyping/portfolio validation; commercial launch requires licensed feeds (e.g., TrueData / BSE Self Data Feed).
-
----
-
-## 5. Must-Build Features (Scoped by Phase)
-
-### Phase 1 — Core Wedge (Nifty Bank + Top 20 NBFCs)
-- [x] **Seed-First Pipeline:** Ingest 3–5 real local PDFs in `/data/seed` (e.g., HDFC Bank & Bajaj Finance results + concall transcripts) through AWS S3 → Docling → Qdrant to verify end-to-end provenance before wiring live scrapers.
-- [ ] AWS S3 Bronze Lake + Dockerized Airflow ingestion DAG for last 8 quarters of filings, concalls, and investor presentations.
-- [ ] Docling table-aware parser + unit normalizer (₹ Crores, Standalone vs. Consolidated).
-- [ ] Hybrid Search (Qdrant Dense + BM25) + Cross-Encoder Reranker.
-- [x] Deterministic SQL/Python Math Sandbox on Point-in-Time Gold tables.
-- [x] Split-screen React UI with clickable `[doc_id:page:bbox]` PDF highlighting via S3 presigned URLs.
-- [x] SEBI advice-blocking guardrail + immutable Audit Ledger.
-
-### Phase 2 — Institutional Differentiation
-- [x] Multi-company **Research Matrix Grid** (Rows = Companies, Columns = Custom Prompts) with live SSE cell streaming.
-- [x] Formula-native **`.xlsx` Excel Export** (live derived formulas such as `=C2/D2-1` for YoY, ₹ Crore number formats, source citation links, and Sources + Audit sheets).
-- [ ] Groq Whisper + `pyannote.audio` pipeline for real-time concall transcription & speaker diarization.
-- [ ] Redis Semantic Cache + Model Tiering (fast models for routing/extraction, frontier models for synthesis).
-
-### Phase 3 — Retention & Enterprise Upsell
-- [ ] Kafka-backed **Proactive Watchlist Alerts** (natural-language triggers pushed to Email/Slack/WhatsApp).
-- [ ] Private Tenant Document Uploads (broker reports/notes) with Qdrant `tenant_id` + Postgres RLS isolation.
-- [ ] Automated DeepEval/RAGAS CI/CD evaluation gate on 100+ Golden Indian financial Q&A pairs.
+- [docs/DESIGN.md](docs/DESIGN.md): product idea, target architecture, policies and roadmap
+- [docs/SECURITY.md](docs/SECURITY.md): threat model and security review
+- [PROGRESS.md](PROGRESS.md): milestone log with verified results and decisions
+- [CLAUDE.md](CLAUDE.md): engineering rules for AI-assisted work on this repo
 
 ---
 
-## 6. Explicit NOT-to-Build Features (Anti-Scope)
-
-Do **NOT** build any of the following—they dilute focus and create legal/operational bloat:
-- ❌ **No Retail Stock Screener Clone:** Do not rebuild Screener.in's basic P/E filter UI or retail social forums.
-- ❌ **No Live Brokerage / Order Execution:** Never integrate Zerodha/Upstox buy/sell buttons or portfolio trading.
-- ❌ **No Real-Time Tick-by-Tick Intraday Charting:** Do not build TradingView clones or millisecond candlestick engines.
-- ❌ **No All-5,000-Companies Ingestion on Day 1:** Stick strictly to the Phase 1 sector wedge until citation precision exceeds 95%.
-- ❌ **No Generic "Chat with PDF" Wrapper:** Never ship a single-file upload box without structured Gold tables and bbox verification.
-
----
-
-## 7. Senior Full-Stack Pre-Build Engineering Checklist
-
-Before writing feature code, establish these foundations:
-1. **Monorepo Layout:** Separate `/apps/web` (React/TS), `/apps/api` (FastAPI), `/pipelines` (isolated ML/Airflow/Kafka/Docling), `/services/reranker` (local GPU cross-encoder, own PyTorch env), `/data/seed` (local test PDFs), `/evals` (Golden dataset + DeepEval), and `/infra` (Docker Compose, S3 IAM & CORS policies).
-2. **Environment & Secrets Management:** Strict `.env.example` with Pydantic `BaseSettings` validation at startup; least-privilege AWS IAM user scoped *only* to the `arthalens-bronze` S3 bucket (no root keys).
-3. **AWS S3 CORS & Range Requests:** Configure `infra/s3-cors.json` allowing `GET`/`HEAD` from `http://localhost:5173` (and production origins, set per environment) and exposing `Accept-Ranges` and `Content-Range` headers so `react-pdf` can stream 400-page DRHPs smoothly.
-4. **Runtime Isolation:** Run **Apache Airflow strictly inside Docker Compose** and keep heavy ML dependencies (`docling`, `pyannote.audio`) isolated in `/pipelines` so `/apps/api` stays lean. The BGE reranker runs as a small separate inference service, built with the retrieval layer.
-5. **API Contract-First:** Auto-generate TypeScript types from FastAPI's OpenAPI schema (`openapi-typescript`) so frontend and backend never drift.
-6. **Database Migrations:** All PostgreSQL schema changes managed via **Alembic**—zero manual `ALTER TABLE` statements.
-7. **Observability & Error Tracking:** Structured JSON logging (`structlog`), request correlation IDs across FastAPI/Airflow, and LLM token/latency tracing via Langfuse Cloud (prompt/filing content masked; private tenant documents never traced; the PostgreSQL `audit_ledger` remains the 5-year record).
-8. **Quality & Security Gates:** Pre-commit hooks and GitHub Actions running `ruff`, `bandit`, `mypy`, `pytest` (unit + integration), and `tsc --noEmit`.
-9. **Idempotent Pipelines:** Every Airflow task and S3 upload must be idempotent (keyed by deterministic `sha256` document hash) so re-runs never create duplicate chunks in Qdrant.
-
----
-
-## 8. Mandatory Human-in-the-Loop Rule (Claude Code Protocol)
-
-> **STOP & ASK BEFORE MAJOR CHANGES:**
-> While building this repository, Claude Code MUST pause, explain the trade-offs, and get explicit user approval before:
-> 1. Changing the core tech stack, database engine, or AWS S3 bucket/folder hierarchy.
-> 2. Modifying PostgreSQL Gold schemas or Alembic migrations that alter existing columns.
-> 3. Adding paid third-party APIs or external SaaS dependencies.
-> 4. Changing authentication, multi-tenant RLS policies, or SEBI compliance guardrails.
-> 5. Refactoring more than 5 files simultaneously or deleting existing modules/tests.
-> 6. Expanding scope into any item listed in Section 6 (Not-to-Build).
+RetailEdge reports what public NSE and BSE filings say. It is a research tool, not investment
+advice, and never recommends buying, selling or holding any security.
