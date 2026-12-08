@@ -38,8 +38,46 @@ function pdfjsAssets(): Plugin {
   };
 }
 
+// Public origin for canonical links, OpenGraph, robots.txt and sitemap.xml (override with VITE_SITE_URL).
+const SITE_URL = (process.env.VITE_SITE_URL || "https://arthalens.app").replace(/\/+$/, "");
+process.env.VITE_SITE_URL = SITE_URL;
+const PUBLIC_ROUTES = ["/", "/how-it-works"];
+
+function seoFiles(): Plugin {
+  const robots = () =>
+    ["User-agent: *", "Allow: /", "Disallow: /workspace", "Disallow: /matrix", "", `Sitemap: ${SITE_URL}/sitemap.xml`, ""].join("\n");
+  const sitemap = () =>
+    [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...PUBLIC_ROUTES.map((p) => `  <url><loc>${SITE_URL}${p}</loc><changefreq>weekly</changefreq></url>`),
+      "</urlset>",
+      "",
+    ].join("\n");
+  return {
+    name: "seo-files",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === "/robots.txt") {
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          return res.end(robots());
+        }
+        if (req.url === "/sitemap.xml") {
+          res.setHeader("Content-Type", "application/xml; charset=utf-8");
+          return res.end(sitemap());
+        }
+        next();
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: robots() });
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pdfjsAssets()],
+  plugins: [react(), tailwindcss(), pdfjsAssets(), seoFiles()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     port: 5173,
@@ -47,5 +85,10 @@ export default defineConfig({
     // The API stays on 127.0.0.1:8001; the browser only talks to this origin.
     proxy: { "/v1": { target: "http://127.0.0.1:8001", changeOrigin: false } },
   },
-  test: { include: ["src/**/*.test.ts"] },
+  test: {
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    environment: "jsdom",
+    setupFiles: ["./src/test/setup.ts"],
+    css: false,
+  },
 });

@@ -1,24 +1,36 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Answer, type Done, type Sentence } from "./components/Answer";
 import { Matrix } from "./components/Matrix";
 import { ask, type Company, companies as loadCompanies, type DocLink, devToken, docLink, shortLabel } from "./lib/api";
 import { parseCitation } from "./lib/citation";
+import { EXAMPLE_QUESTIONS as EXAMPLES } from "./lib/examples";
+import { usePageMeta } from "./lib/seo";
+import { useTheme } from "./lib/theme";
 
-const EXAMPLES = [
-  "What is HDFC Bank's gross NPA ratio?",
-  "What was the year-on-year growth in HDFC Bank's standalone interest earned for Q2 FY27?",
-  "When did Bajaj Life start operations in GIFT City?",
-];
-const THEME_KEY = "arthalens:theme:v1";
 // pdf.js is most of the bundle: load it only when a citation is opened (preloaded on first citation).
 const loadViewer = () => import("./components/PdfViewer");
 const PdfViewer = lazy(() => loadViewer().then((m) => ({ default: m.PdfViewer })));
 
-function initialTheme(): "dark" | "light" {
-  return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
-}
+const META = {
+  ask: {
+    title: "Workspace",
+    description: "Ask a question about HDFC Bank and Bajaj Finserv filings and read each cited answer beside the original PDF page.",
+    path: "/workspace",
+  },
+  matrix: {
+    title: "Research Matrix",
+    description: "Compare companies side by side, with every cell cited to its filing page and one-click Excel export.",
+    path: "/matrix",
+  },
+} as const;
 
-export function App() {
+/** The signed-in app. Mounted once as a layout route for /workspace and /matrix, so switching keeps state. */
+export function WorkspaceApp() {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const mode: "ask" | "matrix" = pathname === "/matrix" ? "matrix" : "ask";
+  usePageMeta({ ...META[mode], noindex: true });
   const [token, setToken] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
@@ -29,17 +41,12 @@ export function App() {
   const [links, setLinks] = useState<Record<string, DocLink>>({});
   const [active, setActive] = useState<string | null>(null);
   const [viewerError, setViewerError] = useState<string | null>(null);
-  const [theme, setTheme] = useState(initialTheme);
-  const [mode, setMode] = useState<"ask" | "matrix">("ask");
+  const { theme, toggle: toggleTheme } = useTheme();
   const [companyList, setCompanyList] = useState<Company[]>([]);
   const [matrixCitations, setMatrixCitations] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+  const askedFromLink = useRef(false);
 
   useEffect(() => {
     if (!import.meta.env.DEV) {
@@ -124,6 +131,16 @@ export function App() {
     if (raw && parseCitation(raw)) open(raw);
   }, [token, open]);
 
+  // The homepage command palette links to /workspace?q=...: ask that question once signed in.
+  useEffect(() => {
+    if (!token || askedFromLink.current || mode !== "ask") return;
+    const q = new URLSearchParams(search).get("q")?.trim();
+    if (!q) return;
+    askedFromLink.current = true;
+    setQuestion(q);
+    void submit(q);
+  }, [token, search, mode, submit]);
+
   const collectMatrixCitations = useCallback(
     (raws: string[]) => {
       if (!raws.length) return;
@@ -165,7 +182,9 @@ export function App() {
         Skip to answer
       </a>
       <header className="flex h-12 shrink-0 items-center gap-4 border-b border-[var(--line)] px-5">
-        <span className="text-[15px] font-semibold tracking-tight">ArthaLens</span>
+        <Link to="/" className="text-[15px] font-semibold tracking-tight" aria-label="ArthaLens home">
+          ArthaLens
+        </Link>
         <span className="hidden text-sm text-[var(--ink-muted)] sm:inline">HDFC Bank and Bajaj Finserv filings, Q2 FY27</span>
         <nav aria-label="Workspace" className="flex gap-1 rounded border border-[var(--line)] p-0.5 text-sm">
           {(["ask", "matrix"] as const).map((m) => (
@@ -174,7 +193,7 @@ export function App() {
               type="button"
               aria-pressed={mode === m}
               onClick={() => {
-                setMode(m);
+                if (m !== mode) navigate(m === "ask" ? "/workspace" : "/matrix");
                 setActive(null);
               }}
               className={`rounded px-3 py-1 ${mode === m ? "bg-[var(--surface-2)] text-[var(--ink)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
@@ -187,7 +206,7 @@ export function App() {
         <kbd className="num hidden text-xs text-[var(--ink-muted)] md:inline">Ctrl K to ask · J/K citations · Esc close</kbd>
         <button
           type="button"
-          onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          onClick={toggleTheme}
           className="h-8 rounded border border-[var(--line)] px-3 text-sm hover:bg-[var(--surface-2)]"
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
         >
