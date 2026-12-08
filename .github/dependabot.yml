@@ -1,0 +1,23 @@
+# Weekly, grouped updates so each ecosystem opens at most one PR (security fixes still open immediately).
+version: 2
+updates:
+  - package-ecosystem: uv
+    directories: ["/", "/pipelines", "/evals", "/services/reranker"]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      python: { patterns: ["*"] }
+  - package-ecosystem: npm  # pnpm workspace (apps/web)
+    directory: "/"
+    schedule: { interval: weekly, day: monday }
+    groups:
+      web: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: docker-compose
+    directory: "/infra"
+    schedule: { interval: weekly, day: monday }
+    groups:
+      images: { patterns: ["*"] }

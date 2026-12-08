@@ -39,7 +39,7 @@ function pdfjsAssets(): Plugin {
 }
 
 // Public origin for canonical links, OpenGraph, robots.txt and sitemap.xml (override with VITE_SITE_URL).
-const SITE_URL = (process.env.VITE_SITE_URL || "https://arthalens.app").replace(/\/+$/, "");
+const SITE_URL = (process.env.VITE_SITE_URL || "https://retailedge.app").replace(/\/+$/, "");
 process.env.VITE_SITE_URL = SITE_URL;
 // Keep in sync with PUBLIC_PATHS in src/routes.tsx.
 const PUBLIC_PATHS = ["/", "/product", "/filings", "/how-it-works", "/trust"];

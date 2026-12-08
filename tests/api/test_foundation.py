@@ -1,10 +1,10 @@
 import pytest
-from arthalens_api.config import Settings
-from arthalens_api.main import create_app
-from arthalens_api.storage import create_s3_client
-from arthalens_api.tracing import create_langfuse
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from retailedge_api.config import Settings
+from retailedge_api.main import create_app
+from retailedge_api.storage import create_s3_client
+from retailedge_api.tracing import create_langfuse
 
 
 @pytest.fixture(autouse=True)
@@ -71,12 +71,12 @@ KEYS = {"aws_access_key_id": "test", "aws_secret_access_key": "test"}
 
 def test_empty_endpoint_targets_aws():
     url = presign(settings(s3_endpoint_url="", **KEYS))
-    assert url.startswith("https://arthalens-bronze.s3.ap-south-1.amazonaws.com/")
+    assert url.startswith("https://retailedge-bronze.s3.ap-south-1.amazonaws.com/")
 
 
 def test_custom_endpoint_uses_path_style():
     url = presign(settings(s3_endpoint_url="http://localhost:9000", **KEYS))
-    assert url.startswith("http://localhost:9000/arthalens-bronze/a.pdf?")
+    assert url.startswith("http://localhost:9000/retailedge-bronze/a.pdf?")
 
 
 def test_partial_aws_keys_fail_at_startup():
@@ -97,14 +97,14 @@ def test_env_file_is_found_from_any_working_directory():
 
 
 def test_database_roles_are_separate_and_passwords_stay_masked():
-    s = settings(arthalens_app_password="app-pw", arthalens_owner_password="owner-pw")
-    assert s.app_database_url().username == "arthalens_app"
-    assert s.owner_database_url().username == "arthalens_owner"
+    s = settings(retailedge_app_password="app-pw", retailedge_owner_password="owner-pw")
+    assert s.app_database_url().username == "retailedge_app"
+    assert s.owner_database_url().username == "retailedge_owner"
     assert s.app_database_url().port == 5434
     assert "app-pw" not in str(s.app_database_url())
 
 
 def test_ingest_role_has_its_own_url():
-    s = settings(arthalens_ingest_password="ingest-pw")
-    assert s.ingest_database_url().username == "arthalens_ingest"
+    s = settings(retailedge_ingest_password="ingest-pw")
+    assert s.ingest_database_url().username == "retailedge_ingest"
     assert "ingest-pw" not in str(s.ingest_database_url())

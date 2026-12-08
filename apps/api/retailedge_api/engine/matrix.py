@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
 
-from arthalens_api.engine.answer import math_citations
-from arthalens_api.engine.sandbox import Fact, FactRef, MathError, MathResult, NotDisclosed
+from retailedge_api.engine.answer import math_citations
+from retailedge_api.engine.sandbox import Fact, FactRef, MathError, MathResult, NotDisclosed
 
 MAX_ROWS, MAX_COLUMNS = 10, 8
 OPS = {"value", "yoy", "qoq", "change"}

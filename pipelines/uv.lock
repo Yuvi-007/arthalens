@@ -145,7 +145,7 @@ wheels = [
 ]
 
 [[package]]
-name = "arthalens-pipelines"
+name = "retailedge-pipelines"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

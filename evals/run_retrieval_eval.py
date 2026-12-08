@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 
-from arthalens_api.config import Settings  # noqa: E402
-from arthalens_api.engine.retrieval import Retriever  # noqa: E402
+from retailedge_api.config import Settings  # noqa: E402
+from retailedge_api.engine.retrieval import Retriever  # noqa: E402
 
 MODES = {
     "hybrid": {"expand": False, "rerank": False},

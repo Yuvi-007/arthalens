@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 export type Theme = "dark" | "light";
 // Shared by the site and the app, so the choice carries across every route.
-export const THEME_KEY = "arthalens:theme:v1";
+export const THEME_KEY = "retailedge:theme:v1";
 
 export function readTheme(): Theme {
   try {

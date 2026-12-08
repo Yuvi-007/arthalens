@@ -1,4 +1,4 @@
-"""arthalens_ingest: writes public filings and facts, nothing else (migration 0002)."""
+"""retailedge_ingest: writes public filings and facts, nothing else (migration 0002)."""
 
 import asyncio
 from datetime import date
@@ -127,8 +127,8 @@ async def test_ingest_can_correct_company_name(db):
         "INSERT INTO audit_ledger (request_id, actor, event_type, payload)"
         " VALUES (gen_random_uuid(), 'x', 'query', '{}')",
         "CREATE TABLE x (i int)",
-        "SET ROLE arthalens_owner",
-        "SET ROLE arthalens_app",
+        "SET ROLE retailedge_owner",
+        "SET ROLE retailedge_app",
         "ALTER TABLE documents DISABLE ROW LEVEL SECURITY",
         "ALTER TABLE financial_facts DISABLE TRIGGER ALL",
         "DROP POLICY ingest_read ON documents",
@@ -170,9 +170,9 @@ async def test_ingest_role_is_not_privileged(db):
     async with db.superuser() as su:
         row = await su.fetchrow(
             """SELECT rolsuper, rolbypassrls, rolcreaterole, rolcreatedb,
-                      pg_has_role('arthalens_ingest', 'arthalens_owner', 'MEMBER') AS owner,
-                      pg_has_role('arthalens_ingest', 'arthalens_app', 'MEMBER') AS app
-               FROM pg_roles WHERE rolname = 'arthalens_ingest'"""
+                      pg_has_role('retailedge_ingest', 'retailedge_owner', 'MEMBER') AS owner,
+                      pg_has_role('retailedge_ingest', 'retailedge_app', 'MEMBER') AS app
+               FROM pg_roles WHERE rolname = 'retailedge_ingest'"""
         )
     assert not any(row.values())
 
@@ -184,20 +184,20 @@ async def test_0002_down_removes_ingest_access_and_up_restores_it(empty_db):
     async with empty_db.owner() as o:
         assert await o.fetchval(OBJECTS) > 60
         assert not await o.fetchval(
-            """SELECT has_table_privilege('arthalens_ingest', 'documents', 'INSERT')
-                   OR has_table_privilege('arthalens_ingest', 'financial_facts', 'SELECT')
-                   OR has_schema_privilege('arthalens_ingest', 'public', 'USAGE')"""
+            """SELECT has_table_privilege('retailedge_ingest', 'documents', 'INSERT')
+                   OR has_table_privilege('retailedge_ingest', 'financial_facts', 'SELECT')
+                   OR has_schema_privilege('retailedge_ingest', 'public', 'USAGE')"""
         )
         assert (
             await o.fetchval(
-                "SELECT count(*) FROM pg_policies WHERE 'arthalens_ingest' = ANY(roles)"
+                "SELECT count(*) FROM pg_policies WHERE 'retailedge_ingest' = ANY(roles)"
             )
             == 0
         )
     await asyncio.to_thread(command.upgrade, cfg, "head")
     async with empty_db.owner() as o:
         assert await o.fetchval(
-            "SELECT has_table_privilege('arthalens_ingest', 'documents', 'INSERT')"
+            "SELECT has_table_privilege('retailedge_ingest', 'documents', 'INSERT')"
         )
 
 

@@ -149,7 +149,7 @@ function Sandbox() {
           Figures in {preset.unit}.
         </p>
       ) : (
-        <p className="calc__check">Your own numbers. ArthaLens does exactly this sum, in code, for every growth rate.</p>
+        <p className="calc__check">Your own numbers. RetailEdge does exactly this sum, in code, for every growth rate.</p>
       )}
     </div>
   );
@@ -159,7 +159,7 @@ export function HowItWorks() {
   usePageMeta({
     title: "How it works",
     description:
-      "Follow a question through ArthaLens in eight steps, from collecting NSE filings to citing the exact paragraph, and try the growth calculator it uses.",
+      "Follow a question through RetailEdge in eight steps, from collecting NSE filings to citing the exact paragraph, and try the growth calculator it uses.",
     path: "/how-it-works",
     crumbs: [
       { name: "Home", path: "/" },

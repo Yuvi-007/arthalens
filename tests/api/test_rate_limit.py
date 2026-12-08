@@ -3,11 +3,11 @@ import uuid
 
 import jwt
 import pytest
-from arthalens_api.auth import AUDIENCE, ISSUER
-from arthalens_api.config import Settings
-from arthalens_api.main import Services, create_app
-from arthalens_api.ratelimit import MemoryRateLimiter, RateLimitUnavailable, RedisRateLimiter
 from fastapi.testclient import TestClient
+from retailedge_api.auth import AUDIENCE, ISSUER
+from retailedge_api.config import Settings
+from retailedge_api.main import Services, create_app
+from retailedge_api.ratelimit import MemoryRateLimiter, RateLimitUnavailable, RedisRateLimiter
 from test_endpoints import FakeEngine, FakeRetriever
 
 SECRET = "k" * 40

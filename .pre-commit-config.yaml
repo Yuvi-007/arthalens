@@ -5,7 +5,6 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
         args: [--maxkb=1024]
-        exclude: ^docs/media/  # the demo video only; everything else stays under 1 MB
       - id: check-merge-conflict
       - id: check-json
         exclude: tsconfig
@@ -46,7 +45,7 @@ repos:
       - id: bandit-pipelines
         name: bandit (pipelines)
         language: system
-        entry: uv run bandit -q -r pipelines/arthalens_pipelines
+        entry: uv run bandit -q -r pipelines/retailedge_pipelines
         pass_filenames: false
         files: ^pipelines/.*\.py$
       - id: pytest-pipelines
@@ -58,7 +57,7 @@ repos:
       - id: bandit-reranker
         name: bandit (reranker)
         language: system
-        entry: uv run bandit -q -r services/reranker/arthalens_reranker
+        entry: uv run bandit -q -r services/reranker/retailedge_reranker
         pass_filenames: false
         files: ^services/reranker/.*\.py$
       - id: pytest-reranker

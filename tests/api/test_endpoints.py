@@ -4,11 +4,11 @@ import uuid
 
 import jwt
 import pytest
-from arthalens_api.auth import AUDIENCE, ISSUER
-from arthalens_api.config import Settings
-from arthalens_api.engine.retrieval import SearchResult
-from arthalens_api.main import Services, create_app
 from fastapi.testclient import TestClient
+from retailedge_api.auth import AUDIENCE, ISSUER
+from retailedge_api.config import Settings
+from retailedge_api.engine.retrieval import SearchResult
+from retailedge_api.main import Services, create_app
 
 SECRET = "k" * 40
 SHA = "1a25f460842bbd8e" + "0" * 48
@@ -144,7 +144,7 @@ def test_document_url_requires_token(services):
 
 
 def test_document_url_uses_token_tenant_and_is_audited(services):
-    from arthalens_api.documents import DocumentLink
+    from retailedge_api.documents import DocumentLink
 
     log, tenant = [], uuid.uuid4()
     services.audit = log.append
@@ -184,7 +184,7 @@ def test_dev_token_endpoint_absent_outside_dev(services):
 
 
 def test_dev_token_in_dev_mode_is_short_lived_and_valid(services):
-    from arthalens_api.auth import verify_token
+    from retailedge_api.auth import verify_token
 
     tenant = str(uuid.uuid4())
     r = with_links(services, FakeLinks(), env="dev").post(

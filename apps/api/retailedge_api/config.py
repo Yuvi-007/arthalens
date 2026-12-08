@@ -25,18 +25,18 @@ class Settings(BaseSettings):
 
     # Empty endpoint means real AWS S3; a URL selects a local S3-compatible server.
     s3_endpoint_url: str = ""
-    s3_bucket: str = "arthalens-bronze"
+    s3_bucket: str = "retailedge-bronze"
     aws_region: str = "ap-south-1"
     aws_access_key_id: str = ""
     aws_secret_access_key: SecretStr = SecretStr("")
 
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5434
-    postgres_db: str = "arthalens"
+    postgres_db: str = "retailedge"
     postgres_password: SecretStr = SecretStr("")  # superuser: tests only
-    arthalens_owner_password: SecretStr = SecretStr("")  # migrations only
-    arthalens_app_password: SecretStr = SecretStr("")  # the API's role
-    arthalens_ingest_password: SecretStr = SecretStr("")  # pipelines: public data only
+    retailedge_owner_password: SecretStr = SecretStr("")  # migrations only
+    retailedge_app_password: SecretStr = SecretStr("")  # the API's role
+    retailedge_ingest_password: SecretStr = SecretStr("")  # pipelines: public data only
 
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_api_key: SecretStr = SecretStr("")
@@ -93,13 +93,13 @@ class Settings(BaseSettings):
         )
 
     def owner_database_url(self, name: str | None = None) -> URL:
-        return self._database_url("arthalens_owner", self.arthalens_owner_password, name)
+        return self._database_url("retailedge_owner", self.retailedge_owner_password, name)
 
     def app_database_url(self, name: str | None = None) -> URL:
-        return self._database_url("arthalens_app", self.arthalens_app_password, name)
+        return self._database_url("retailedge_app", self.retailedge_app_password, name)
 
     def ingest_database_url(self, name: str | None = None) -> URL:
-        return self._database_url("arthalens_ingest", self.arthalens_ingest_password, name)
+        return self._database_url("retailedge_ingest", self.retailedge_ingest_password, name)
 
     def redis_url(self) -> str:
         from urllib.parse import quote

@@ -3,7 +3,7 @@ import uuid
 
 import httpx
 import pytest
-from arthalens_api.engine.retrieval import Retriever, tenant_filter
+from retailedge_api.engine.retrieval import Retriever, tenant_filter
 
 
 def test_public_only_filter_without_tenant():

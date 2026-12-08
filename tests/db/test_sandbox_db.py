@@ -1,7 +1,7 @@
 from datetime import date
 
-from arthalens_api.engine.facts import PostgresFacts
-from arthalens_api.engine.sandbox import FactRef, Sandbox
+from retailedge_api.engine.facts import PostgresFacts
+from retailedge_api.engine.sandbox import FactRef, Sandbox
 from test_schema import ISIN, fact, seed
 
 Q3, PRIOR = "FY2027-Q3", "FY2026-Q3"

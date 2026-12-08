@@ -1,6 +1,6 @@
 import pytest
-from arthalens_reranker.app import MAX_PASSAGES, create_app
 from fastapi.testclient import TestClient
+from retailedge_reranker.app import MAX_PASSAGES, create_app
 
 
 class StubModel:
@@ -49,7 +49,7 @@ def test_health(client):
 
 @pytest.mark.gpu
 def test_real_model_prefers_the_relevant_passage():
-    from arthalens_reranker.app import load_model
+    from retailedge_reranker.app import load_model
 
     model = load_model()
     scores = model.predict(

@@ -16,7 +16,7 @@ export interface Done {
 }
 
 const REASONS: Record<string, string> = {
-  unindexed_company: "ArthaLens has no filings for that company yet.",
+  unindexed_company: "RetailEdge has no filings for that company yet.",
   no_supported_sentences: "The indexed filings don't support an answer to this question.",
   model_error: "The answer service didn't respond. Ask again in a moment.",
 };

@@ -1,5 +1,5 @@
 import pytest
-from arthalens_api.engine.glossary import expand_query
+from retailedge_api.engine.glossary import expand_query
 
 
 @pytest.mark.parametrize(

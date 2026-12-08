@@ -4,7 +4,7 @@ the file's SHA-256 and inserts nothing it already has."""
 
 import psycopg
 
-from arthalens_pipelines.bronze import (
+from retailedge_pipelines.bronze import (
     bronze_key,
     load_manifest,
     register_document,
@@ -12,18 +12,18 @@ from arthalens_pipelines.bronze import (
     upload_pdf,
     upsert_entities,
 )
-from arthalens_pipelines.chunking import chunk_document
-from arthalens_pipelines.entities import SEED_COMPANIES
-from arthalens_pipelines.facts import insert_facts, load_seed_facts
-from arthalens_pipelines.index import (
+from retailedge_pipelines.chunking import chunk_document
+from retailedge_pipelines.entities import SEED_COMPANIES
+from retailedge_pipelines.facts import insert_facts, load_seed_facts
+from retailedge_pipelines.index import (
     IndexedDocument,
     ensure_collection,
     index_chunks,
     qdrant_client,
     write_chunks,
 )
-from arthalens_pipelines.settings import PipelineSettings
-from arthalens_pipelines.silver import load_or_convert
+from retailedge_pipelines.settings import PipelineSettings
+from retailedge_pipelines.silver import load_or_convert
 
 
 def main() -> dict[str, int]:

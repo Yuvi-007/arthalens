@@ -1,6 +1,6 @@
 from langfuse import Langfuse
 
-from arthalens_api.config import Settings
+from retailedge_api.config import Settings
 
 
 def create_langfuse(settings: Settings) -> Langfuse | None:

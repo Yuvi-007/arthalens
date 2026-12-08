@@ -211,7 +211,7 @@ export function Navbar({ onOpenPalette, app }: NavbarProps) {
   return (
     <header className={app ? "nav nav--app" : "nav"} data-scrolled={scrolled || undefined}>
       <nav ref={nav} aria-label="Main" className="nav__inner">
-        <Link to="/" className="nav__brand" aria-label="ArthaLens home">
+        <Link to="/" className="nav__brand" aria-label="RetailEdge home">
           <Wordmark />
         </Link>
 

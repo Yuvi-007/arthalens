@@ -215,7 +215,7 @@ async def test_app_cannot_change_documents(db, sql):
 @pytest.mark.parametrize(
     "sql",
     [
-        "SET ROLE arthalens_owner",
+        "SET ROLE retailedge_owner",
         "ALTER TABLE documents DISABLE ROW LEVEL SECURITY",
         "CREATE TABLE x (i int)",
         "ALTER TABLE audit_ledger DISABLE TRIGGER ALL",

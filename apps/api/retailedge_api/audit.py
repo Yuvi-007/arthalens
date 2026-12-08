@@ -6,11 +6,11 @@ from contextlib import AbstractAsyncContextManager
 from datetime import date
 from typing import Any
 
-from arthalens_api.engine.sandbox import FactRef
+from retailedge_api.engine.sandbox import FactRef
 
 
 class AuditWriter:
-    """Appends one event per call as arthalens_app. The database assigns sequence, time and
+    """Appends one event per call as retailedge_app. The database assigns sequence, time and
     hash; the tenant context is set per transaction so it cannot leak between requests."""
 
     def __init__(self, acquire: Callable[[], AbstractAsyncContextManager[Any]]) -> None:

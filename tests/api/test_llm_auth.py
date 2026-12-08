@@ -3,9 +3,9 @@ import uuid
 
 import jwt
 import pytest
-from arthalens_api.auth import AUDIENCE, ISSUER, AuthError, Principal, verify_token
-from arthalens_api.engine.answer import ANSWER_SCHEMA, PLAN_SCHEMA
-from arthalens_api.engine.llm import ExtractiveLLM, GeminiLLM
+from retailedge_api.auth import AUDIENCE, ISSUER, AuthError, Principal, verify_token
+from retailedge_api.engine.answer import ANSWER_SCHEMA, PLAN_SCHEMA
+from retailedge_api.engine.llm import ExtractiveLLM, GeminiLLM
 
 SECRET = "s" * 32
 

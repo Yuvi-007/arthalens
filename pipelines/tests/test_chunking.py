@@ -2,7 +2,6 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from arthalens_pipelines.chunking import chunk_document, speaker_role
 from docling_core.types.doc import (
     BoundingBox,
     ContentLayer,
@@ -14,6 +13,7 @@ from docling_core.types.doc import (
     TableCell,
     TableData,
 )
+from retailedge_pipelines.chunking import chunk_document, speaker_role
 
 H = 800
 

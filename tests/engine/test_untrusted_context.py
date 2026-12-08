@@ -4,8 +4,8 @@ cannot close, stripped of control/format characters, and answers may not introdu
 import re
 
 import pytest
-from arthalens_api.engine.answer import SYSTEM, fence_passage
-from arthalens_api.engine.retrieval import SearchResult
+from retailedge_api.engine.answer import SYSTEM, fence_passage
+from retailedge_api.engine.retrieval import SearchResult
 from test_answer import HITS, SHA, FakeLLM, engine, run
 
 INJECTED = (
@@ -98,8 +98,8 @@ def test_sandbox_results_are_presented_as_trusted_answers():
     """Fencing the passages must not make the model distrust M# results (live m02 regression)."""
     from decimal import Decimal
 
-    from arthalens_api.engine.answer import AnswerEngine
-    from arthalens_api.engine.sandbox import MathResult
+    from retailedge_api.engine.answer import AnswerEngine
+    from retailedge_api.engine.sandbox import MathResult
 
     maths = {
         "M1": MathResult("yoy", Decimal("8.78"), "percent", "(83426.60 / 76690.70 - 1) x 100", [])

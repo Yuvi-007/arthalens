@@ -2,8 +2,8 @@ import uuid
 from decimal import Decimal
 
 import pytest
-from arthalens_pipelines.chunking import Chunk
-from arthalens_pipelines.index import (
+from retailedge_pipelines.chunking import Chunk
+from retailedge_pipelines.index import (
     IndexedDocument,
     citation,
     ensure_collection,
@@ -100,8 +100,8 @@ def test_owner_tenant_sees_private_and_public(qdrant):
 def test_write_chunks_is_idempotent(ingest):
     from datetime import date
 
-    from arthalens_pipelines.bronze import DocumentRef, register_document, upsert_entities
-    from arthalens_pipelines.entities import SEED_COMPANIES
+    from retailedge_pipelines.bronze import DocumentRef, register_document, upsert_entities
+    from retailedge_pipelines.entities import SEED_COMPANIES
 
     upsert_entities(ingest, SEED_COMPANIES)
     doc_id = register_document(

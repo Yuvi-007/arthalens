@@ -1,17 +1,15 @@
 @import "tailwindcss";
 @import "@fontsource-variable/mona-sans/wdth.css";
 @import "@fontsource-variable/martian-mono/wdth.css";
-@import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
 
 /*
- * ArthaLens design tokens, shared by the public site and the app.
- * Neel (indigo) ink on a deep night base or cool paper; amber is reserved for citations,
- * emerald for gains and crimson for risk.
+ * RetailEdge design tokens, shared by the public site and the app.
+ * Light paper and near-black ink by default (graphite dark mode optional); gold (amber) is
+ * reserved for citations, emerald for gains and crimson for risk.
  */
 @theme {
   --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Martian Mono Variable", ui-monospace, monospace;
-  --font-deva: "Tiro Devanagari Hindi", serif;
 }
 
 /* Light is the default: paper white, ink black, chrome greys and one gold accent. */
@@ -203,7 +201,7 @@ body {
   }
 }
 
-/* Shared wordmark: the name, then अर्थ ("artha": meaning, wealth) in an inverted ink box. */
+/* Shared wordmark: the name, then a rising-bars mark in an inverted ink box. */
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -214,13 +212,10 @@ body {
   display: inline-grid;
   place-items: center;
   height: 24px;
-  padding: 0 6px 2px;
+  width: 24px;
   border-radius: 4px;
   background: var(--ink);
   color: var(--bg);
-  font-family: var(--font-deva);
-  font-size: 14px;
-  line-height: 1;
 }
 .wordmark__text {
   font-weight: 700;

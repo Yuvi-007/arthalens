@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://arthalens.app").replace(/\/+$/, "");
-export const SITE_NAME = "ArthaLens";
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://retailedge.app").replace(/\/+$/, "");
+export const SITE_NAME = "RetailEdge";
 
 export type Crumb = { name: string; path: string };
 export type PageMeta = { title: string; description: string; path: string; noindex?: boolean; crumbs?: Crumb[] };

@@ -1,7 +1,7 @@
-# CLAUDE.md — ArthaLens Agentic Engineering Playbook
+# CLAUDE.md — RetailEdge Agentic Engineering Playbook
 
 ## 1. Prime Directive & Approval Gate
-You are acting as a Principal Full-Stack & Data/AI Systems Engineer building **ArthaLens** (see `README.md`).
+You are acting as a Principal Full-Stack & Data/AI Systems Engineer building **RetailEdge** (see `README.md` and the product spec in `docs/DESIGN.md`).
 - **Ask Before Major Changes:** NEVER alter the core tech stack (AWS S3, Postgres, Qdrant, FastAPI, React), modify existing DB schemas, add paid APIs, weaken SEBI/security guardrails, or refactor >5 files without presenting a concise plan and receiving explicit user approval first.
 - **Plan Before Coding:** For every new module, output a brief 5-bullet implementation plan and wait for confirmation if it touches architecture or contracts.
 
@@ -38,7 +38,7 @@ Do NOT generate generic white/purple Tailwind templates, flat default shadcn car
 Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS showcases—specifically blending **Linear** (precision dark/light surfaces, keyboard-first UX), **Stripe** (crisp editorial typography & data clarity), **Raycast** (`Cmd+K` command palette), and **Bloomberg Terminal** (high-density institutional information hierarchy).
 
 ### Concrete UI Rules
-- **Typography:** `Mona Sans Variable` (width axis: wide for display, normal for UI) with `Martian Mono Variable` (`font-variant-numeric: tabular-nums`, the `.num` class) for all ₹ Crores figures, percentages and citation badges; `Tiro Devanagari Hindi` only for the अर्थ glyph in the wordmark.
+- **Typography:** `Mona Sans Variable` (width axis: wide for display, normal for UI) with `Martian Mono Variable` (`font-variant-numeric: tabular-nums`, the `.num` class) for all ₹ Crores figures, percentages and citation badges. The wordmark is the name plus a small rising-bars mark (the favicon's shape, gold centre bar) in an inverted ink box (`src/site/Wordmark.tsx`); no third typeface.
 - **Color & Depth:** Light paper (`#f5f5f4`) with near-black ink by default, plus an optional graphite dark mode; chrome (silver) and gold accents for the isometric 3D art (`src/site/iso.tsx`), gold (`--amber`) for citations, emerald for positive deltas, crimson for risk flags. Black pill buttons, subtle 1px hairline borders, soft shadows and a glassy navbar—never loud gradients.
 - **Signature Interactions:**
   - **Split-Screen Citation Sync:** Clicking `[HDFC-Q3:p14]` smoothly scrolls the right-hand S3 PDF viewer to page 14 and animates a translucent amber bounding box over the exact source paragraph.
@@ -56,13 +56,13 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 
 ### Standard Commands
 - **Start Infra:** `docker compose -f infra/docker-compose.yml up -d` (add `--profile kafka` / `--profile airflow` before `up` only when needed)
-- **Prepare S3 Bucket + CORS:** `uv run python -m arthalens_api.storage` from `apps/api`
-- **Run API:** `uv run python -m arthalens_api.main` from `apps/api` (port **8001**; 8000 belongs to another project)
+- **Prepare S3 Bucket + CORS:** `uv run python -m retailedge_api.storage` from `apps/api`
+- **Run API:** `uv run python -m retailedge_api.main` from `apps/api` (port **8001**; 8000 belongs to another project)
 - **Backend Lint & Test:** `uv run ruff check . && uv run bandit -r apps/api && uv run pytest`
 - **DB Migrations:** `uv run alembic upgrade head`
-- **Pipelines Lint & Test:** `uv run bandit -r pipelines/arthalens_pipelines && uv run --directory pipelines pytest`
-- **Seed Ingestion (idempotent):** `uv run --directory pipelines python -m arthalens_pipelines.run` (core stack up; first run ~20 min, re-runs ~30 s)
-- **Reranker (local GPU, optional):** `uv run --directory services/reranker python -m arthalens_reranker.app` (127.0.0.1:8002; off in the answer path, see PROGRESS.md)
+- **Pipelines Lint & Test:** `uv run bandit -r pipelines/retailedge_pipelines && uv run --directory pipelines pytest`
+- **Seed Ingestion (idempotent):** `uv run --directory pipelines python -m retailedge_pipelines.run` (core stack up; first run ~20 min, re-runs ~30 s)
+- **Reranker (local GPU, optional):** `uv run --directory services/reranker python -m retailedge_reranker.app` (127.0.0.1:8002; off in the answer path, see PROGRESS.md)
 - **Company reference list (once):** download NSE's `EQUITY_L.csv` to `data/reference/` (gitignored); without it, unindexed companies are not detected
 - **Live answer eval (needs GEMINI_API_KEY):** `uv run python evals/run_answer_eval.py`
 - **Release gate:** `uv run python evals/gate.py` (after `evals/run_engine_eval.py` and `evals/run_answer_eval.py`); DeepEval: `uv run --directory evals python run_deepeval.py`
@@ -76,7 +76,7 @@ Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS
 - **Secrets:** NEVER hardcode or commit AWS keys, API keys, or `.env` files. Verify `.gitignore` before the first commit.
 - **S3 CORS:** Maintain `infra/s3-cors.json` exposing `Accept-Ranges` and `Content-Range` for `react-pdf` streaming.
 - **Local S3:** SeaweedFS on `http://127.0.0.1:8333`; AWS S3 is selected by leaving `S3_ENDPOINT_URL` empty.
-- **PostgreSQL:** host port `5434`. The API connects as `arthalens_app`, pipelines as `arthalens_ingest` (public filings and facts only, insert-only), migrations as `arthalens_owner`. Roles come from the idempotent `infra/postgres/init.sh` (re-run it after adding a role); set `app.tenant_id` per transaction with `set_config(..., true)`. Tests need the core stack running.
+- **PostgreSQL:** host port `5434`. The API connects as `retailedge_app`, pipelines as `retailedge_ingest` (public filings and facts only, insert-only), migrations as `retailedge_owner`. Roles come from the idempotent `infra/postgres/init.sh` (re-run it after adding a role); set `app.tenant_id` per transaction with `set_config(..., true)`. Tests need the core stack running.
 - **Langfuse Cloud:** mask prompt/filing content and never trace private tenant documents. `audit_ledger` is the 5-year SEBI source of truth. Empty keys disable tracing.
 - **Seed-First Development:** Build and test Docling, Qdrant, and the PDF Highlighter against local seed PDFs in `/data/seed` before wiring live NSE/BSE scrapers.
-- **Session Handoff:** After completing any milestone, update `PROGRESS.md` (and check off completed items in `README.md` Section 5) with what was built, verified test results, and the exact next task.
+- **Session Handoff:** After completing any milestone, update `PROGRESS.md` (and check off completed items in the roadmap, `docs/DESIGN.md` Section 5) with what was built, verified test results, and the exact next task.

@@ -1,12 +1,12 @@
 from decimal import Decimal
 
 import pytest
-from arthalens_pipelines.bronze import load_manifest, register_document, upsert_entities
-from arthalens_pipelines.entities import SEED_COMPANIES
-from arthalens_pipelines.facts import insert_facts, load_seed_facts
-from arthalens_pipelines.locate import text_in_box
-from arthalens_pipelines.normalize import NormalizationError, parse_amount
-from arthalens_pipelines.settings import ROOT
+from retailedge_pipelines.bronze import load_manifest, register_document, upsert_entities
+from retailedge_pipelines.entities import SEED_COMPANIES
+from retailedge_pipelines.facts import insert_facts, load_seed_facts
+from retailedge_pipelines.locate import text_in_box
+from retailedge_pipelines.normalize import NormalizationError, parse_amount
+from retailedge_pipelines.settings import ROOT
 
 SEED = ROOT / "data" / "seed"
 FACTS = load_seed_facts()

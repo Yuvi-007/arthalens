@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from arthalens_api.engine.guardrail import REFUSAL, check_answer, check_question
+from retailedge_api.engine.guardrail import REFUSAL, check_answer, check_question
 
 GOLDEN = json.loads(
     (Path(__file__).resolve().parents[2] / "evals" / "golden.json").read_text("utf-8")

@@ -8,7 +8,7 @@ export function BrandLoader() {
         <rect className="brand-loader__line" x="8" y="32" width="48" height="3" rx="1.5" />
         <rect className="brand-loader__box" x="3" y="15" width="52" height="13" rx="3" pathLength="100" />
       </svg>
-      <span className="sr-only">Loading ArthaLens</span>
+      <span className="sr-only">Loading RetailEdge</span>
     </div>
   );
 }

@@ -38,7 +38,7 @@ def load_model() -> Scorer:
 
 
 def create_app(model: Scorer | None = None) -> FastAPI:
-    app = FastAPI(title="ArthaLens reranker")
+    app = FastAPI(title="RetailEdge reranker")
     state: dict[str, Scorer] = {}
 
     def scorer() -> Scorer:

@@ -90,20 +90,20 @@ CREATE FUNCTION current_tenant() RETURNS uuid LANGUAGE sql STABLE
 
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE documents FORCE ROW LEVEL SECURITY;
-CREATE POLICY app_read ON documents FOR SELECT TO arthalens_app
+CREATE POLICY app_read ON documents FOR SELECT TO retailedge_app
     USING (tenant_id IS NULL OR tenant_id = (SELECT current_tenant()));
-CREATE POLICY app_write ON documents FOR INSERT TO arthalens_app
+CREATE POLICY app_write ON documents FOR INSERT TO retailedge_app
     WITH CHECK (tenant_id = (SELECT current_tenant()));
-CREATE POLICY owner_public ON documents TO arthalens_owner
+CREATE POLICY owner_public ON documents TO retailedge_owner
     USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);
 
 ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE chunks FORCE ROW LEVEL SECURITY;
-CREATE POLICY app_read ON chunks FOR SELECT TO arthalens_app
+CREATE POLICY app_read ON chunks FOR SELECT TO retailedge_app
     USING (tenant_id IS NULL OR tenant_id = (SELECT current_tenant()));
-CREATE POLICY app_write ON chunks FOR INSERT TO arthalens_app
+CREATE POLICY app_write ON chunks FOR INSERT TO retailedge_app
     WITH CHECK (tenant_id = (SELECT current_tenant()));
-CREATE POLICY owner_public ON chunks TO arthalens_owner
+CREATE POLICY owner_public ON chunks TO retailedge_owner
     USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);
 
 CREATE FUNCTION reject_change() RETURNS trigger LANGUAGE plpgsql
@@ -175,7 +175,7 @@ CREATE TABLE audit_chain_head (
     seq bigint NOT NULL,
     hash bytea NOT NULL
 );
-INSERT INTO audit_chain_head (seq, hash) VALUES (0, sha256('arthalens'));
+INSERT INTO audit_chain_head (seq, hash) VALUES (0, sha256('retailedge'));
 
 CREATE TABLE audit_ledger (
     seq bigint NOT NULL,
@@ -243,9 +243,9 @@ CREATE TRIGGER no_truncate BEFORE TRUNCATE ON audit_ledger_default
 
 ALTER TABLE audit_ledger ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_ledger FORCE ROW LEVEL SECURITY;
-CREATE POLICY app_append ON audit_ledger FOR INSERT TO arthalens_app
+CREATE POLICY app_append ON audit_ledger FOR INSERT TO retailedge_app
     WITH CHECK (tenant_id IS NOT DISTINCT FROM (SELECT current_tenant()));
-CREATE POLICY owner_all ON audit_ledger TO arthalens_owner USING (true) WITH CHECK (true);
+CREATE POLICY owner_all ON audit_ledger TO retailedge_owner USING (true) WITH CHECK (true);
 
 -- NULL when intact, otherwise a description of the first problem.
 CREATE FUNCTION audit_verify() RETURNS text LANGUAGE plpgsql STABLE
@@ -253,7 +253,7 @@ CREATE FUNCTION audit_verify() RETURNS text LANGUAGE plpgsql STABLE
 DECLARE
     r audit_ledger;
     expected bigint := 0;
-    prev bytea := sha256('arthalens');
+    prev bytea := sha256('retailedge');
     head audit_chain_head;
 BEGIN
     FOR r IN SELECT * FROM audit_ledger ORDER BY seq LOOP
@@ -274,16 +274,16 @@ END $$;
 
 GRANTS = """
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO arthalens_app;
+GRANT USAGE ON SCHEMA public TO retailedge_app;
 REVOKE EXECUTE ON FUNCTION current_tenant(), reject_change(), stamp_recorded_at(),
     facts_as_of(date, timestamptz), audit_hash(bytea, audit_ledger), audit_append(),
     audit_verify() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION current_tenant(), facts_as_of(date, timestamptz) TO arthalens_app;
-GRANT SELECT ON companies, ticker_history, corporate_actions, financial_facts TO arthalens_app;
-GRANT SELECT, INSERT ON documents, chunks TO arthalens_app;
+GRANT EXECUTE ON FUNCTION current_tenant(), facts_as_of(date, timestamptz) TO retailedge_app;
+GRANT SELECT ON companies, ticker_history, corporate_actions, financial_facts TO retailedge_app;
+GRANT SELECT, INSERT ON documents, chunks TO retailedge_app;
 -- Column grant: seq, time and hashes are set by the database only.
 GRANT INSERT (tenant_id, request_id, actor, event_type, payload)
-    ON audit_ledger TO arthalens_app;
+    ON audit_ledger TO retailedge_app;
 """
 
 DOWN = """
@@ -305,7 +305,7 @@ DROP TABLE chunks, documents, corporate_actions, ticker_history, companies;
 DROP FUNCTION reject_change();
 DROP FUNCTION current_tenant();
 DROP EXTENSION btree_gist;
-REVOKE ALL ON SCHEMA public FROM arthalens_app;
+REVOKE ALL ON SCHEMA public FROM retailedge_app;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
 """
 

@@ -6,11 +6,11 @@ import uuid
 import jwt
 import openpyxl
 import pytest
-from arthalens_api.auth import AUDIENCE, ISSUER
-from arthalens_api.config import Settings
-from arthalens_api.engine.matrix import MatrixStore, Row
-from arthalens_api.main import Services, create_app
 from fastapi.testclient import TestClient
+from retailedge_api.auth import AUDIENCE, ISSUER
+from retailedge_api.config import Settings
+from retailedge_api.engine.matrix import MatrixStore, Row
+from retailedge_api.main import Services, create_app
 
 SECRET = "k" * 40
 HDFC = "INE040A01034"
