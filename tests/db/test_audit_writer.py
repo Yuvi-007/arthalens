@@ -1,7 +1,7 @@
 import uuid
 from datetime import date
 
-from arthalens_api.audit import AuditWriter, fact_catalog
+from retailedge_api.audit import AuditWriter, fact_catalog
 from test_schema import ISIN, fact, seed, verify
 
 

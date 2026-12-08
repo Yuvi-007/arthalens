@@ -7,9 +7,9 @@ import uuid
 
 import psycopg
 import pytest
-from arthalens_pipelines.settings import ROOT, PipelineSettings
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from retailedge_pipelines.settings import ROOT, PipelineSettings
 
 SEED = ROOT / "data" / "seed"
 
@@ -41,7 +41,7 @@ def settings():
 @pytest.fixture
 def database(settings):
     name = f"test_{uuid.uuid4().hex}"
-    admin(settings, f"CREATE DATABASE {name} OWNER arthalens_owner")
+    admin(settings, f"CREATE DATABASE {name} OWNER retailedge_owner")
     try:
         admin(settings, f"REVOKE ALL ON DATABASE {name} FROM PUBLIC")
         uv = shutil.which("uv")
@@ -65,7 +65,7 @@ def ingest(settings, database):
 
 @pytest.fixture
 def s3(settings):
-    from arthalens_pipelines.bronze import s3_client
+    from retailedge_pipelines.bronze import s3_client
 
     client = s3_client(settings)
     bucket = f"test-{uuid.uuid4().hex}"

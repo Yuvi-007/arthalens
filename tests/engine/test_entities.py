@@ -1,5 +1,5 @@
 import pytest
-from arthalens_api.engine.entities import EntityResolver, load_listed_companies
+from retailedge_api.engine.entities import EntityResolver, load_listed_companies
 
 HDFC, BAJAJ = "INE040A01034", "INE918I01026"
 INDEXED = {

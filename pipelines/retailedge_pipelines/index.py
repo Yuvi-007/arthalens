@@ -13,8 +13,8 @@ import psycopg
 from fastembed import SparseTextEmbedding, TextEmbedding
 from qdrant_client import QdrantClient, models
 
-from arthalens_pipelines.chunking import Chunk
-from arthalens_pipelines.settings import PipelineSettings
+from retailedge_pipelines.chunking import Chunk
+from retailedge_pipelines.settings import PipelineSettings
 
 DENSE_MODEL = "BAAI/bge-small-en-v1.5"
 SPARSE_MODEL = "Qdrant/bm25"

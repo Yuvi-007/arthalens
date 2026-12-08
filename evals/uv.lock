@@ -107,7 +107,7 @@ wheels = [
 ]
 
 [[package]]
-name = "arthalens-evals"
+name = "retailedge-evals"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

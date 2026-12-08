@@ -4,8 +4,8 @@ import uuid
 
 import httpx
 import pytest
-from arthalens_api.config import Settings
-from arthalens_api.storage import create_s3_client, ensure_bucket
+from retailedge_api.config import Settings
+from retailedge_api.storage import create_s3_client, ensure_bucket
 
 ORIGIN = "http://localhost:5173"
 BODY = bytes(range(256)) * 400

@@ -9,7 +9,7 @@ import asyncpg
 import pytest
 from alembic import command
 from alembic.config import Config
-from arthalens_api.config import Settings
+from retailedge_api.config import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,9 +20,9 @@ class Db:
 
     def _password(self, user):
         return {
-            "arthalens_owner": self.s.arthalens_owner_password,
-            "arthalens_app": self.s.arthalens_app_password,
-            "arthalens_ingest": self.s.arthalens_ingest_password,
+            "retailedge_owner": self.s.retailedge_owner_password,
+            "retailedge_app": self.s.retailedge_app_password,
+            "retailedge_ingest": self.s.retailedge_ingest_password,
             "postgres": self.s.postgres_password,
         }[user].get_secret_value()
 
@@ -43,19 +43,19 @@ class Db:
             await conn.close()
 
     def app(self, tenant=None):
-        return self.connect("arthalens_app", tenant)
+        return self.connect("retailedge_app", tenant)
 
     def ingest(self):
-        return self.connect("arthalens_ingest")
+        return self.connect("retailedge_ingest")
 
     @asynccontextmanager
     async def app_with_context(self):
         """Like a pool acquire: the caller sets app.tenant_id itself, per transaction."""
-        async with self.connect("arthalens_app") as conn:
+        async with self.connect("retailedge_app") as conn:
             yield conn
 
     def owner(self):
-        return self.connect("arthalens_owner")
+        return self.connect("retailedge_owner")
 
     def superuser(self):
         return self.connect("postgres")
@@ -76,10 +76,10 @@ async def create_database(template="template1"):
     db = Db(f"test_{uuid.uuid4().hex}", Settings())
     await admin(
         db.s,
-        f"CREATE DATABASE {db.name} OWNER arthalens_owner TEMPLATE {template}",
+        f"CREATE DATABASE {db.name} OWNER retailedge_owner TEMPLATE {template}",
         f"REVOKE ALL ON DATABASE {db.name} FROM PUBLIC",
         # Clones do not copy database ACLs, so mirror infra/postgres/init.sh here.
-        f"GRANT CONNECT ON DATABASE {db.name} TO arthalens_app, arthalens_ingest",
+        f"GRANT CONNECT ON DATABASE {db.name} TO retailedge_app, retailedge_ingest",
     )
     return db
 

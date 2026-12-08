@@ -1,7 +1,7 @@
 import asyncio
 
 from alembic import context
-from arthalens_api.config import Settings
+from retailedge_api.config import Settings
 from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool

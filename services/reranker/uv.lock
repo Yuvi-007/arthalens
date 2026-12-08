@@ -38,7 +38,7 @@ wheels = [
 ]
 
 [[package]]
-name = "arthalens-reranker"
+name = "retailedge-reranker"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

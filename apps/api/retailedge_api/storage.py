@@ -6,7 +6,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
-from arthalens_api.config import Settings
+from retailedge_api.config import Settings
 
 CORS_FILE = Path(__file__).resolve().parents[3] / "infra" / "s3-cors.json"
 

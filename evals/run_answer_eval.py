@@ -20,11 +20,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 
-from arthalens_api.config import Settings  # noqa: E402
-from arthalens_api.engine.guardrail import check_answer  # noqa: E402
-from arthalens_api.engine.llm import GeminiLLM  # noqa: E402
-from arthalens_api.engine.retrieval import SearchResult  # noqa: E402
-from arthalens_api.main import build_services  # noqa: E402
+from retailedge_api.config import Settings  # noqa: E402
+from retailedge_api.engine.guardrail import check_answer  # noqa: E402
+from retailedge_api.engine.llm import GeminiLLM  # noqa: E402
+from retailedge_api.engine.retrieval import SearchResult  # noqa: E402
+from retailedge_api.main import build_services  # noqa: E402
 
 AS_OF = date(2026, 12, 1)
 PAUSE = float(os.environ.get("EVAL_PAUSE_SECONDS", "6"))

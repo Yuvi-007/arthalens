@@ -13,9 +13,9 @@ import psycopg
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
-from arthalens_pipelines.entities import Company, isin_is_valid
-from arthalens_pipelines.settings import ROOT, PipelineSettings
-from arthalens_pipelines.silver import sha256_file
+from retailedge_pipelines.entities import Company, isin_is_valid
+from retailedge_pipelines.settings import ROOT, PipelineSettings
+from retailedge_pipelines.silver import sha256_file
 
 MANIFEST = ROOT / "pipelines" / "seed" / "manifest.json"
 SEED_DIR = ROOT / "data" / "seed"
@@ -50,7 +50,7 @@ def load_manifest(path: Path = MANIFEST, seed_dir: Path = SEED_DIR) -> list[Mani
 
 
 def bronze_key(ref: DocumentRef) -> str:
-    """s3://arthalens-bronze/{exchange}/{isin}/{fiscal_year}/{doc_type}/{doc_id}.pdf"""
+    """s3://retailedge-bronze/{exchange}/{isin}/{fiscal_year}/{doc_type}/{doc_id}.pdf"""
     if ref.exchange not in {"NSE", "BSE"}:
         raise ValueError(f"unknown exchange {ref.exchange!r}")
     if not isin_is_valid(ref.isin):

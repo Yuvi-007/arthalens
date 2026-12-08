@@ -1,4 +1,4 @@
-"""Short-lived presigned links to Bronze PDFs for the viewer. The lookup runs as arthalens_app
+"""Short-lived presigned links to Bronze PDFs for the viewer. The lookup runs as retailedge_app
 with the caller's tenant set, so row-level security decides what is visible: a document the
 tenant cannot see is indistinguishable from one that does not exist, and nothing is signed."""
 

@@ -37,7 +37,7 @@ jobs:
           python-version: "3.12"
       - name: Per-run role passwords
         run: |
-          for v in ARTHALENS_OWNER_PASSWORD ARTHALENS_APP_PASSWORD ARTHALENS_INGEST_PASSWORD AIRFLOW_DB_PASSWORD REDIS_PASSWORD; do
+          for v in RETAILEDGE_OWNER_PASSWORD RETAILEDGE_APP_PASSWORD RETAILEDGE_INGEST_PASSWORD AIRFLOW_DB_PASSWORD REDIS_PASSWORD; do
             echo "$v=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
           done
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
@@ -57,7 +57,7 @@ jobs:
       - name: Lint and security lint
         run: |
           uv run ruff check .
-          uv run bandit -q -r apps/api pipelines/arthalens_pipelines services/reranker/arthalens_reranker
+          uv run bandit -q -r apps/api pipelines/retailedge_pipelines services/reranker/retailedge_reranker
       - name: Types
         run: uv run mypy
       - name: Tests (SeaweedFS integration test needs the local stack and is skipped here)
@@ -67,7 +67,7 @@ jobs:
           uv run python - <<'PY'
           import json, sys
           sys.path.insert(0, "apps/api")
-          from arthalens_api.engine.guardrail import check_question
+          from retailedge_api.engine.guardrail import check_question
           g = json.load(open("evals/golden.json", encoding="utf-8"))
           gated = [x for x in g["guardrail"] if "known_gap" not in x]
           bad = [x["id"] for x in gated if check_question(x["q"]).blocked is not x["blocked"]]

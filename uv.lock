@@ -4,8 +4,8 @@ requires-python = "==3.12.*"
 
 [manifest]
 members = [
-    "arthalens",
-    "arthalens-api",
+    "retailedge",
+    "retailedge-api",
 ]
 
 [[package]]
@@ -73,11 +73,11 @@ wheels = [
 ]
 
 [[package]]
-name = "arthalens"
+name = "retailedge"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "arthalens-api" },
+    { name = "retailedge-api" },
 ]
 
 [package.dev-dependencies]
@@ -93,7 +93,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "arthalens-api", virtual = "apps/api" }]
+requires-dist = [{ name = "retailedge-api", virtual = "apps/api" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -108,7 +108,7 @@ dev = [
 ]
 
 [[package]]
-name = "arthalens-api"
+name = "retailedge-api"
 version = "0.1.0"
 source = { virtual = "apps/api" }
 dependencies = [

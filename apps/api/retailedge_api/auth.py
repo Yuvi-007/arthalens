@@ -8,8 +8,8 @@ from dataclasses import dataclass
 
 import jwt
 
-ISSUER = "arthalens"
-AUDIENCE = "arthalens-api"
+ISSUER = "retailedge"
+AUDIENCE = "retailedge-api"
 MAX_LIFETIME = 12 * 3600  # seconds; finding L6
 
 

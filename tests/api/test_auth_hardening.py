@@ -6,11 +6,11 @@ import uuid
 
 import jwt
 import pytest
-from arthalens_api.auth import AUDIENCE, ISSUER, MAX_LIFETIME, AuthError, mint_token, verify_token
-from arthalens_api.config import Settings
-from arthalens_api.engine.matrix import MatrixStore
-from arthalens_api.main import Services, create_app
 from fastapi.testclient import TestClient
+from retailedge_api.auth import AUDIENCE, ISSUER, MAX_LIFETIME, AuthError, mint_token, verify_token
+from retailedge_api.config import Settings
+from retailedge_api.engine.matrix import MatrixStore
+from retailedge_api.main import Services, create_app
 
 SECRET = "s" * 32
 

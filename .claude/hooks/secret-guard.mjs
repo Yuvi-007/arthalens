@@ -19,7 +19,7 @@ const RULES = [
 
 const warn = (reasons) => {
   if (reasons.length) {
-    process.stdout.write(JSON.stringify({ systemMessage: `ArthaLens security hook: ${reasons.join("; ")}.` }));
+    process.stdout.write(JSON.stringify({ systemMessage: `RetailEdge security hook: ${reasons.join("; ")}.` }));
   }
   process.exit(0);
 };

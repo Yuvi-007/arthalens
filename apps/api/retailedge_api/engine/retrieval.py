@@ -1,6 +1,6 @@
 """Hybrid retrieval for the API: glossary expansion -> dense + BM25 (fastembed ONNX, no
 PyTorch) fused with RRF in Qdrant -> optional GPU rerank. Every branch is tenant-filtered.
-Embedding models must match /pipelines (arthalens_pipelines.index)."""
+Embedding models must match /pipelines (retailedge_pipelines.index)."""
 
 import uuid
 from collections.abc import Callable
@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 from qdrant_client import QdrantClient, models
 
-from arthalens_api.config import Settings
-from arthalens_api.engine.glossary import expand_query
+from retailedge_api.config import Settings
+from retailedge_api.engine.glossary import expand_query
 
 DENSE_MODEL = "BAAI/bge-small-en-v1.5"
 SPARSE_MODEL = "Qdrant/bm25"

@@ -13,10 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 
 import asyncpg  # noqa: E402
-from arthalens_api.config import Settings  # noqa: E402
-from arthalens_api.engine.facts import PostgresFacts  # noqa: E402
-from arthalens_api.engine.guardrail import check_question  # noqa: E402
-from arthalens_api.engine.sandbox import FactRef, Sandbox  # noqa: E402
+from retailedge_api.config import Settings  # noqa: E402
+from retailedge_api.engine.facts import PostgresFacts  # noqa: E402
+from retailedge_api.engine.guardrail import check_question  # noqa: E402
+from retailedge_api.engine.sandbox import FactRef, Sandbox  # noqa: E402
 
 AS_OF = date(2026, 12, 1)
 
@@ -37,8 +37,8 @@ async def main() -> None:
     conn = await asyncpg.connect(
         host=s.postgres_host,
         port=s.postgres_port,
-        user="arthalens_app",
-        password=s.arthalens_app_password.get_secret_value(),
+        user="retailedge_app",
+        password=s.retailedge_app_password.get_secret_value(),
         database=s.postgres_db,
     )
     sandbox, maths = Sandbox(PostgresFacts(conn)), []

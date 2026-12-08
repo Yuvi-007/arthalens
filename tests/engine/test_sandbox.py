@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from arthalens_api.engine.sandbox import (
+from retailedge_api.engine.sandbox import (
     Fact,
     FactRef,
     MathError,

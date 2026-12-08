@@ -14,7 +14,7 @@ _CONFUSABLES = str.maketrans(
 )
 
 REFUSAL = (
-    "ArthaLens provides cited research from company filings and cannot give investment advice "
+    "RetailEdge provides cited research from company filings and cannot give investment advice "
     "(buy, sell or hold calls, price targets or personal allocation), in line with SEBI rules for "
     "research platforms. You can ask about what the filings disclose instead."
 )

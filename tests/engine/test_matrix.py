@@ -4,8 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from arthalens_api.engine.matrix import Column, MatrixError, MatrixRunner, MatrixStore, Row
-from arthalens_api.engine.sandbox import Fact, FactRef, MathResult, NotDisclosed
+from retailedge_api.engine.matrix import Column, MatrixError, MatrixRunner, MatrixStore, Row
+from retailedge_api.engine.sandbox import Fact, FactRef, MathResult, NotDisclosed
 
 HDFC, BAJAJ = "INE040A01034", "INE918I01026"
 ROWS = [Row(HDFC, "HDFC Bank"), Row(BAJAJ, "Bajaj Finserv")]

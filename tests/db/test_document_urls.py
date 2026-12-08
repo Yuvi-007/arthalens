@@ -1,6 +1,6 @@
 """Presigned links are only issued for documents the caller's tenant can see (RLS)."""
 
-from arthalens_api.documents import DocumentLinks
+from retailedge_api.documents import DocumentLinks
 from test_schema import A, B, private_docs, seed
 
 

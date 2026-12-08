@@ -1,5 +1,5 @@
 import pytest
-from arthalens_pipelines.entities import SEED_COMPANIES, isin_is_valid
+from retailedge_pipelines.entities import SEED_COMPANIES, isin_is_valid
 
 
 @pytest.mark.parametrize("isin", ["INE040A01034", "INE918I01026", "US0378331005"])

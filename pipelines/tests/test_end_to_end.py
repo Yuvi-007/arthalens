@@ -1,4 +1,4 @@
-"""Runs against the real ingested data (python -m arthalens_pipelines.run first)."""
+"""Runs against the real ingested data (python -m retailedge_pipelines.run first)."""
 
 import re
 import tempfile
@@ -7,9 +7,9 @@ from pathlib import Path
 import httpx
 import psycopg
 import pytest
-from arthalens_pipelines.bronze import s3_client
-from arthalens_pipelines.index import citation, qdrant_client, search
-from arthalens_pipelines.locate import Box, text_in_box
+from retailedge_pipelines.bronze import s3_client
+from retailedge_pipelines.index import citation, qdrant_client, search
+from retailedge_pipelines.locate import Box, text_in_box
 
 QUERIES = [
     ("What was HDFC Bank's gross NPA ratio?", "INE040A01034"),
@@ -22,7 +22,7 @@ QUERIES = [
 def ingested(settings):
     client = qdrant_client(settings)
     if not client.collection_exists(settings.qdrant_collection):
-        pytest.skip("run python -m arthalens_pipelines.run first")
+        pytest.skip("run python -m retailedge_pipelines.run first")
     with psycopg.connect(settings.ingest_dsn()) as conn:
         yield client, conn
 

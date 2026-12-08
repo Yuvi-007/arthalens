@@ -1,7 +1,7 @@
 from datetime import date
 
 import pytest
-from arthalens_pipelines.bronze import (
+from retailedge_pipelines.bronze import (
     DocumentRef,
     bronze_key,
     load_manifest,
@@ -9,8 +9,8 @@ from arthalens_pipelines.bronze import (
     upload_pdf,
     upsert_entities,
 )
-from arthalens_pipelines.entities import SEED_COMPANIES
-from arthalens_pipelines.silver import sha256_file
+from retailedge_pipelines.entities import SEED_COMPANIES
+from retailedge_pipelines.silver import sha256_file
 
 HDFC = "INE040A01034"
 

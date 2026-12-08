@@ -3,10 +3,10 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from arthalens_api.engine.answer import NOT_DISCLOSED, AnswerEngine, numbers_in
-from arthalens_api.engine.guardrail import REFUSAL
-from arthalens_api.engine.retrieval import SearchResult
-from arthalens_api.engine.sandbox import Fact, FactRef, MathResult, NotDisclosed
+from retailedge_api.engine.answer import NOT_DISCLOSED, AnswerEngine, numbers_in
+from retailedge_api.engine.guardrail import REFUSAL
+from retailedge_api.engine.retrieval import SearchResult
+from retailedge_api.engine.sandbox import Fact, FactRef, MathResult, NotDisclosed
 
 SHA = "1a25f460842bbd8e" + "0" * 48
 HITS = [
@@ -218,7 +218,7 @@ class ScopedRetriever(FakeRetriever):
 
 class Resolver:
     def resolve(self, question):
-        from arthalens_api.engine.entities import Scope
+        from retailedge_api.engine.entities import Scope
 
         if "Infosys" in question:
             return Scope(set(), ["Infosys Limited"])

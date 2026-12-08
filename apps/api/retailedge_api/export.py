@@ -145,7 +145,7 @@ def build_workbook(result: dict[str, Any], app_base: str) -> bytes:
             "y0",
             "x1",
             "y1",
-            "Open in ArthaLens",
+            "Open in RetailEdge",
         ],
     )
     for cite, meta in sources.items():

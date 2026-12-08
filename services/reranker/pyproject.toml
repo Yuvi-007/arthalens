@@ -1,6 +1,6 @@
 # Local GPU reranker (BAAI/bge-reranker-base). Separate project so PyTorch never enters /apps/api.
 [project]
-name = "arthalens-reranker"
+name = "retailedge-reranker"
 version = "0.1.0"
 requires-python = "==3.12.*"
 dependencies = [

@@ -1,9 +1,9 @@
-"""Point-in-time Gold facts for the sandbox, read as arthalens_app via facts_as_of()."""
+"""Point-in-time Gold facts for the sandbox, read as retailedge_app via facts_as_of()."""
 
 from datetime import date
 from typing import Any
 
-from arthalens_api.engine.sandbox import Fact, FactRef
+from retailedge_api.engine.sandbox import Fact, FactRef
 
 _SQL = """
 SELECT f.value_crores, f.original_value, d.sha256, f.page, f.x0, f.y0, f.x1, f.y1
@@ -18,7 +18,7 @@ def _fmt(value: Any) -> str:
 
 class PostgresFacts:
     def __init__(self, conn: Any) -> None:
-        self.conn = conn  # asyncpg connection or pool, connected as arthalens_app
+        self.conn = conn  # asyncpg connection or pool, connected as retailedge_app
 
     async def get(self, ref: FactRef, as_of: date) -> Fact | None:
         row = await self.conn.fetchrow(

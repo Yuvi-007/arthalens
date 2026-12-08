@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from arthalens_pipelines.normalize import (
+from retailedge_pipelines.normalize import (
     NormalizationError,
     detect_basis,
     detect_unit,

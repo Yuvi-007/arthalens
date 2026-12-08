@@ -1,16 +1,16 @@
 # Root environment: backend (apps/api) plus dev tooling, so `uv run ...` works from the repo root.
 # pipelines/ and evals/ are deliberately separate uv projects (runtime isolation).
 [project]
-name = "arthalens"
+name = "retailedge"
 version = "0.1.0"
 requires-python = "==3.12.*"
-dependencies = ["arthalens-api"]
+dependencies = ["retailedge-api"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
-arthalens-api = { workspace = true }
+retailedge-api = { workspace = true }
 
 [tool.uv.workspace]
 members = ["apps/api"]
@@ -35,7 +35,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.mypy]
 mypy_path = "apps/api"
-packages = ["arthalens_api"]
+packages = ["retailedge_api"]
 strict = true
 
 [[tool.mypy.overrides]]

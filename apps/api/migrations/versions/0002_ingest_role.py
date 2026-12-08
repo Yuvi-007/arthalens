@@ -1,4 +1,4 @@
-"""arthalens_ingest: least-privilege writer for public filings and facts.
+"""retailedge_ingest: least-privilege writer for public filings and facts.
 
 The role itself is cluster-wide and created by infra/postgres/init.sh; this migration only
 grants it what ingestion needs. It never sees private tenant rows, never updates or deletes
@@ -12,27 +12,27 @@ down_revision = "0001"
 
 UP = """
 DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arthalens_ingest') THEN
-        RAISE EXCEPTION 'role arthalens_ingest is missing; run infra/postgres/init.sh first';
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'retailedge_ingest') THEN
+        RAISE EXCEPTION 'role retailedge_ingest is missing; run infra/postgres/init.sh first';
     END IF;
-    EXECUTE format('GRANT CONNECT ON DATABASE %I TO arthalens_ingest', current_database());
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO retailedge_ingest', current_database());
 END $$;
 
-GRANT USAGE ON SCHEMA public TO arthalens_ingest;
-GRANT EXECUTE ON FUNCTION facts_as_of(date, timestamptz) TO arthalens_ingest;
+GRANT USAGE ON SCHEMA public TO retailedge_ingest;
+GRANT EXECUTE ON FUNCTION facts_as_of(date, timestamptz) TO retailedge_ingest;
 
-GRANT SELECT, INSERT ON companies, ticker_history, corporate_actions TO arthalens_ingest;
-GRANT UPDATE (name, sector) ON companies TO arthalens_ingest;
-GRANT UPDATE (valid_to) ON ticker_history TO arthalens_ingest;
-GRANT SELECT, INSERT ON documents, chunks, financial_facts TO arthalens_ingest;
+GRANT SELECT, INSERT ON companies, ticker_history, corporate_actions TO retailedge_ingest;
+GRANT UPDATE (name, sector) ON companies TO retailedge_ingest;
+GRANT UPDATE (valid_to) ON ticker_history TO retailedge_ingest;
+GRANT SELECT, INSERT ON documents, chunks, financial_facts TO retailedge_ingest;
 
-CREATE POLICY ingest_read ON documents FOR SELECT TO arthalens_ingest
+CREATE POLICY ingest_read ON documents FOR SELECT TO retailedge_ingest
     USING (tenant_id IS NULL);
-CREATE POLICY ingest_write ON documents FOR INSERT TO arthalens_ingest
+CREATE POLICY ingest_write ON documents FOR INSERT TO retailedge_ingest
     WITH CHECK (tenant_id IS NULL);
-CREATE POLICY ingest_read ON chunks FOR SELECT TO arthalens_ingest
+CREATE POLICY ingest_read ON chunks FOR SELECT TO retailedge_ingest
     USING (tenant_id IS NULL);
-CREATE POLICY ingest_write ON chunks FOR INSERT TO arthalens_ingest
+CREATE POLICY ingest_write ON chunks FOR INSERT TO retailedge_ingest
     WITH CHECK (tenant_id IS NULL);
 """
 
@@ -42,11 +42,11 @@ DROP POLICY ingest_read ON chunks;
 DROP POLICY ingest_write ON documents;
 DROP POLICY ingest_read ON documents;
 REVOKE ALL ON companies, ticker_history, corporate_actions, documents, chunks,
-    financial_facts FROM arthalens_ingest;
-REVOKE EXECUTE ON FUNCTION facts_as_of(date, timestamptz) FROM arthalens_ingest;
-REVOKE USAGE ON SCHEMA public FROM arthalens_ingest;
+    financial_facts FROM retailedge_ingest;
+REVOKE EXECUTE ON FUNCTION facts_as_of(date, timestamptz) FROM retailedge_ingest;
+REVOKE USAGE ON SCHEMA public FROM retailedge_ingest;
 DO $$ BEGIN
-    EXECUTE format('REVOKE CONNECT ON DATABASE %I FROM arthalens_ingest', current_database());
+    EXECUTE format('REVOKE CONNECT ON DATABASE %I FROM retailedge_ingest', current_database());
 END $$;
 """
 

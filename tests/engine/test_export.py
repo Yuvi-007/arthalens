@@ -5,7 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 import formulas
 import openpyxl
 import pytest
-from arthalens_api.export import build_workbook
+from retailedge_api.export import build_workbook
 
 HDFC, BAJAJ = "INE040A01034", "INE918I01026"
 SHA = "1a25f460842bbd8e" + "0" * 48
@@ -195,7 +195,7 @@ def test_no_presigned_links_leak_into_the_file(book):
     data, _ = book
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         xml = b"".join(z.read(name) for name in z.namelist())
-    assert b"X-Amz" not in xml and b":8333" not in xml and b"arthalens-bronze" not in xml
+    assert b"X-Amz" not in xml and b":8333" not in xml and b"retailedge-bronze" not in xml
 
 
 def test_labels_company_names_and_actor_cannot_become_formulas():

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import psycopg
 
-from arthalens_pipelines.locate import Box
-from arthalens_pipelines.normalize import parse_amount, to_crores
-from arthalens_pipelines.settings import ROOT
+from retailedge_pipelines.locate import Box
+from retailedge_pipelines.normalize import parse_amount, to_crores
+from retailedge_pipelines.settings import ROOT
 
 FACTS_FILE = ROOT / "pipelines" / "seed" / "facts.json"
 

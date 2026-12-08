@@ -13,10 +13,10 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from sse_starlette.sse import EventSourceResponse
 
-from arthalens_api.auth import AuthError, Principal, verify_token
-from arthalens_api.config import Settings
-from arthalens_api.engine.answer import chunk_citation
-from arthalens_api.tracing import create_langfuse
+from retailedge_api.auth import AuthError, Principal, verify_token
+from retailedge_api.config import Settings
+from retailedge_api.engine.answer import chunk_citation
+from retailedge_api.tracing import create_langfuse
 
 
 @dataclass
@@ -70,22 +70,22 @@ class AskRequest(BaseModel):
 
 
 async def build_services(settings: Settings) -> Services:
-    """Real wiring: asyncpg pool as arthalens_app, Qdrant, sandbox, Gemini or the stand-in."""
+    """Real wiring: asyncpg pool as retailedge_app, Qdrant, sandbox, Gemini or the stand-in."""
     import asyncpg
 
-    from arthalens_api.audit import AuditWriter, fact_catalog
-    from arthalens_api.engine.answer import AnswerEngine
-    from arthalens_api.engine.entities import GROUP_ALIASES, EntityResolver, load_listed_companies
-    from arthalens_api.engine.facts import PostgresFacts
-    from arthalens_api.engine.llm import ExtractiveLLM, GeminiLLM
-    from arthalens_api.engine.retrieval import Retriever
-    from arthalens_api.engine.sandbox import Sandbox
+    from retailedge_api.audit import AuditWriter, fact_catalog
+    from retailedge_api.engine.answer import AnswerEngine
+    from retailedge_api.engine.entities import GROUP_ALIASES, EntityResolver, load_listed_companies
+    from retailedge_api.engine.facts import PostgresFacts
+    from retailedge_api.engine.llm import ExtractiveLLM, GeminiLLM
+    from retailedge_api.engine.retrieval import Retriever
+    from retailedge_api.engine.sandbox import Sandbox
 
     pool = await asyncpg.create_pool(
         host=settings.postgres_host,
         port=settings.postgres_port,
-        user="arthalens_app",
-        password=settings.arthalens_app_password.get_secret_value(),
+        user="retailedge_app",
+        password=settings.retailedge_app_password.get_secret_value(),
         database=settings.postgres_db,
         min_size=1,
         max_size=5,
@@ -98,9 +98,9 @@ async def build_services(settings: Settings) -> Services:
     engine = AnswerEngine(
         retriever, Sandbox(PostgresFacts(pool)), llm, fact_catalog(pool), audit, resolver
     )
-    from arthalens_api.documents import DocumentLinks
-    from arthalens_api.engine.matrix import MatrixRunner, MatrixStore, Row
-    from arthalens_api.storage import create_s3_client
+    from retailedge_api.documents import DocumentLinks
+    from retailedge_api.engine.matrix import MatrixRunner, MatrixStore, Row
+    from retailedge_api.storage import create_s3_client
 
     links = DocumentLinks(pool.acquire, create_s3_client(settings), settings.s3_bucket)
     facts = PostgresFacts(pool)
@@ -109,7 +109,7 @@ async def build_services(settings: Settings) -> Services:
         rows = await pool.fetch("SELECT isin, name FROM companies ORDER BY name")
         return [Row(r["isin"], r["name"]) for r in rows if isins is None or r["isin"] in isins]
 
-    from arthalens_api.ratelimit import RedisRateLimiter
+    from retailedge_api.ratelimit import RedisRateLimiter
 
     limiter = RedisRateLimiter(settings.redis_url())
 
@@ -147,7 +147,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         if app.state.langfuse is not None:
             app.state.langfuse.shutdown()
 
-    app = FastAPI(title="ArthaLens API", lifespan=lifespan)
+    app = FastAPI(title="RetailEdge API", lifespan=lifespan)
     app.state.services = services
 
     def principal(
@@ -167,7 +167,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
 
     async def enforce(request: Request, who: Principal, name: str, limit: int, window: int) -> None:
         """Rate limit per (endpoint, tenant, user): 429 when exceeded, 503 if the store is down."""
-        from arthalens_api.ratelimit import RateLimitUnavailable
+        from retailedge_api.ratelimit import RateLimitUnavailable
 
         limiter = request.app.state.services.limiter
         if limiter is None:
@@ -259,7 +259,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     async def matrix(
         body: MatrixRequest, request: Request, who: Annotated[Principal, Depends(principal)]
     ) -> EventSourceResponse:
-        from arthalens_api.engine.matrix import Column, MatrixError, validate_matrix
+        from retailedge_api.engine.matrix import Column, MatrixError, validate_matrix
 
         await enforce(request, who, "matrix", settings.rate_limit_matrix_per_hour, 3600)
         services = request.app.state.services
@@ -305,7 +305,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     async def export_matrix(
         matrix_id: uuid.UUID, request: Request, who: Annotated[Principal, Depends(principal)]
     ) -> Response:
-        from arthalens_api.export import build_workbook
+        from retailedge_api.export import build_workbook
 
         result = request.app.state.services.matrix_store.get(
             matrix_id, (who.tenant_id, who.subject)
@@ -323,7 +323,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
             },
         )
         data = build_workbook(result, settings.app_base_url)
-        name = f"arthalens-matrix-{result['as_of']}.xlsx"
+        name = f"retailedge-matrix-{result['as_of']}.xlsx"
         return Response(
             data,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -336,7 +336,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
         def dev_token(body: DevTokenRequest, request: Request) -> dict[str, str]:
             """Local development only: registered when APP_ENV=dev and the API listens on
             loopback, and served only to loopback callers (finding L1)."""
-            from arthalens_api.auth import mint_token
+            from retailedge_api.auth import mint_token
 
             if request.client is None or not _is_loopback(request.client.host):
                 raise HTTPException(403, "dev token is served to localhost only")
