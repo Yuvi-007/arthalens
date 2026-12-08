@@ -1,43 +1,95 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "@fontsource-variable/martian-mono/wdth.css";
+@import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
 
+/*
+ * ArthaLens design tokens, shared by the public site and the app.
+ * Neel (indigo) ink on a deep night base or cool paper; amber is reserved for citations,
+ * emerald for gains and crimson for risk.
+ */
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+  --font-deva: "Tiro Devanagari Hindi", serif;
 }
 
+/* Light is the default: paper white, ink black, chrome greys and one gold accent. */
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0e1116;
-  --surface: #161a22;
-  --surface-2: #1c212b;
-  --line: rgb(255 255 255 / 0.1);
-  --ink: #e6e8ec;
-  --ink-muted: #8b93a3;
-  --amber: #f2b44b;
-  --amber-ink: #f2b44b;
-  --amber-fill: rgb(242 180 75 / 0.16);
-  --emerald: #3fb68b;
-  --crimson: #e5484d;
-  --focus: #f2b44b;
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #fafaf7;
+  --bg: #f5f5f4;
+  --bg-2: #efefed;
   --surface: #ffffff;
-  --surface-2: #f1f1ec;
-  --line: rgb(20 23 28 / 0.1);
-  --ink: #14171c;
-  --ink-muted: #5b6270;
-  --amber: #e0a12f;
-  --amber-ink: #9a6400;
-  --amber-fill: rgb(224 161 47 / 0.2);
-  --emerald: #1f7a5a;
-  --crimson: #c62f35;
-  --focus: #9a6400;
+  --surface-2: #f2f2f0;
+  --surface-3: #e8e8e5;
+  --line: rgb(13 13 15 / 0.08);
+  --line-strong: rgb(13 13 15 / 0.16);
+  --ink: #0d0d0f;
+  --ink-muted: #5c5e66;
+  --accent: #7d5f14;
+  --accent-solid: #0d0d0f;
+  --on-accent: #ffffff;
+  --accent-fill: rgb(201 164 76 / 0.14);
+  --amber: #c9a44c;
+  --amber-ink: #7a5a12;
+  --amber-fill: rgb(201 164 76 / 0.18);
+  --emerald: #137a52;
+  --crimson: #c2283a;
+  --focus: #0d0d0f;
+  --shadow-sm: 0 1px 2px rgb(13 13 15 / 0.05), 0 4px 14px -6px rgb(13 13 15 / 0.08);
+  --shadow-lg: 0 1px 2px rgb(13 13 15 / 0.04), 0 30px 70px -30px rgb(13 13 15 / 0.22);
+  --glass: rgb(245 245 244 / 0.82);
+  --paper: #ffffff;
+  --paper-ink: #1c1d22;
+  --paper-rule: #e2e2df;
+  /* chrome and gold for the isometric scene and icons */
+  --chrome-top: #fbfbfc;
+  --chrome-left: #c7cad1;
+  --chrome-right: #e4e6ea;
+  --chrome-edge: #9fa3ac;
+  --gold-top: #f7e9b8;
+  --gold-left: #c9a44c;
+  --gold-right: #e8cf85;
+  --scene-shadow: rgb(13 13 15 / 0.12);
+}
+
+/* Graphite dark mode: the same chrome-and-gold story at night. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --bg-2: #131316;
+  --surface: #18181b;
+  --surface-2: #202024;
+  --surface-3: #2a2a2f;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --ink: #f2f2f0;
+  --ink-muted: #a3a3aa;
+  --accent: #e2c675;
+  --accent-solid: #f2f2f0;
+  --on-accent: #0e0e10;
+  --accent-fill: rgb(226 198 117 / 0.14);
+  --amber: #e2c675;
+  --amber-ink: #ecd38b;
+  --amber-fill: rgb(226 198 117 / 0.16);
+  --emerald: #3fcf9a;
+  --crimson: #ff7a87;
+  --focus: #e2c675;
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 18px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 32px 80px -32px rgb(0 0 0 / 0.8);
+  --glass: rgb(14 14 16 / 0.78);
+  --paper: #f7f7f5;
+  --paper-ink: #1c1d22;
+  --paper-rule: #dcdcd8;
+  --chrome-top: #e9eaee;
+  --chrome-left: #7d818b;
+  --chrome-right: #b3b7bf;
+  --chrome-edge: #5d616a;
+  --gold-top: #f3e1a2;
+  --gold-left: #a8842f;
+  --gold-right: #d6b765;
+  --scene-shadow: rgb(0 0 0 / 0.45);
 }
 
 html,
@@ -54,11 +106,19 @@ body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
 }
 
+::selection {
+  background: var(--accent-fill);
+}
+
+/* Every figure, citation and code-like label uses fixed-width digits. */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-stretch: 92%;
+  letter-spacing: -0.01em;
 }
 
 @layer base {
@@ -66,24 +126,25 @@ body {
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }
 
 .skip-link {
   position: absolute;
   left: 12px;
-  top: -40px;
-  z-index: 50;
-  padding: 6px 10px;
+  top: -64px;
+  z-index: 80;
+  padding: 8px 12px;
+  border-radius: 8px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
 }
 .skip-link:focus {
   top: 8px;
 }
 
-/* The one orchestrated moment: the amber box traces in when a citation opens. */
+/* The citation highlight drawn over the PDF page. Coordinates come from PdfViewer; only paint lives here. */
 @keyframes trace {
   from {
     opacity: 0;
@@ -99,11 +160,95 @@ body {
   border: 2px solid var(--amber);
   background: var(--amber-fill);
   border-radius: 3px;
-  box-shadow: 0 0 0 4px rgb(242 180 75 / 0.12);
+  box-shadow: 0 0 0 4px rgb(201 164 76 / 0.14);
   animation: trace 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
 }
+
+/* Route-loading state. */
+.brand-loader {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.brand-loader__line {
+  fill: var(--ink-muted);
+  opacity: 0.4;
+}
+.brand-loader__line--hit {
+  fill: var(--ink);
+  opacity: 0.85;
+}
+.brand-loader__box {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  animation: brand-trace 1.3s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes brand-trace {
+  0% {
+    stroke-dashoffset: 100;
+    fill: transparent;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    fill: transparent;
+  }
+  80%,
+  100% {
+    stroke-dashoffset: 0;
+    fill: var(--amber-fill);
+  }
+}
+
+/* Shared wordmark: the name, then अर्थ ("artha": meaning, wealth) in an inverted ink box. */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+.wordmark__glyph {
+  display: inline-grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 6px 2px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-deva);
+  font-size: 14px;
+  line-height: 1;
+}
+.wordmark__text {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.045em;
+}
+
+/* Keyboard hints in the app bar. */
+.app-kbd {
+  font-family: var(--font-mono);
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .brand-loader__box {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill: var(--amber-fill);
+  }
   .highlight {
     animation: none;
   }

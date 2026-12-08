@@ -1,5 +1,52 @@
 # PROGRESS
 
+## Frontend v3 restyle (2026-12-08), branch `feat/frontend-v2`
+
+Restyle after a Dribbble reference (light, chrome and gold, isometric 3D). Logic, test ids,
+labels, routes, `/?cite=` links and citation maths unchanged; no `apps/api` change.
+- Light theme is now the default (dark only if chosen); new paper/ink and graphite tokens, chrome
+  and gold vars. Wordmark text plus an inverted ink अर्थ box; new favicon.
+- `src/site/iso.tsx`: SVG isometric hero (`IsoScene`: rising chrome bars, one gold bar with a
+  citation box and "1.11% · p21" label, floating sphere/coin/cog; reduced motion respected) and
+  `IsoIcon`, used across every page.
+- One shared navbar (`src/site/chrome.css`) for site and app; in the app it carries the
+  Question/Matrix switch. Black pill buttons, pill segmented controls.
+- Workspace: large ask box, example cards, info cards. Matrix: numbered builder card, pill
+  checkboxes, action bar, rounded grid with gold citation pills. Plain-English 3-step flow (pick
+  companies = rows, choose what to compare = columns, build the table), "exact figure" vs "short
+  answer" tags, removable custom question chips, live preview of the table before running.
+- Verified: tsc clean, Vitest 57/57, build OK, Playwright E2E desktop + tablet, visual pass in
+  light and dark.
+- CLAUDE.md "Color & Depth" line still describes the old obsidian/indigo look; update it.
+
+## Frontend v2 redesign (2026-12-08), branch `feat/frontend-v2`
+
+Ground-up redesign of `apps/web`; no change to `apps/api`, endpoints, auth or citation bbox maths.
+- **Identity:** "every number has an address". Neel indigo palette (dark and light), amber kept for
+  citations, emerald gains, crimson risk. Mona Sans (width axis) + Martian Mono + Tiro Devanagari
+  for the अर्थ wordmark. One motion idea: the amber citation box that draws itself (`TraceBox`).
+- **Routes** (`src/routes.tsx`, react-router 7): `/`, `/product`, `/filings`, `/how-it-works`,
+  `/trust`, 404 on the lazy site chunk; `/workspace` and `/matrix` share one `WorkspaceApp` so
+  switching keeps results. `/?cite=` redirects to `/workspace?cite=` (Excel links keep working);
+  `/workspace?q=` starts a question from the site.
+- **Site chrome:** navbar with three disclosure mega-menus (keyboard, outside click, Esc), mobile
+  drawer at <=860px, Ctrl K quick-jump palette, theme toggle shared with the app
+  (`src/lib/theme.ts`), footer with site map and disclaimer. Lenis smooth scroll on the site only,
+  never under reduced motion.
+- **Pages:** home hero demo (click a figure, see its source paragraph), test figures band, steps,
+  "won't do", filing explorer with filters (static seed manifest), 8-step pipeline tabs plus a
+  growth calculator, trust results/safety/limits.
+- **SEO:** per-route title, description, canonical, OG/Twitter, BreadcrumbList JSON-LD
+  (`src/lib/seo.ts`), site @graph in `index.html`, `robots.txt` and `sitemap.xml` from a Vite plugin
+  (`VITE_SITE_URL`, default `https://arthalens.app`). Workspace and matrix are `noindex`.
+- **Workspace/Matrix:** new app bar (wordmark, Question/Matrix, shortcut hints, theme), new empty
+  state; Answer/Matrix/PdfViewer got class-only restyles (test ids, labels and logic unchanged).
+- Verified: tsc clean; Vitest 56/56 (routes, cite redirect, Lenis scope, navbar, palette, demo,
+  filings, pipeline, calculator, SEO); build OK; Playwright desktop 1440 and tablet 834 (see
+  below); visual pass of every page with Playwright MCP.
+- **Next task:** review the branch and open a PR; then per-company retrieval for comparison
+  questions (still 0/2).
+
 ## Security hardening (2026-12-03), complete
 
 All approved fixes from the Session 6 audit are in (Red/Green TDD each; details in `docs/SECURITY.md`).

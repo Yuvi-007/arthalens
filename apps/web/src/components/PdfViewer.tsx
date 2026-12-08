@@ -82,9 +82,9 @@ export function PdfViewer({ url, title, citation, position, onClose }: Props) {
 
   return (
     <section aria-label="Source document" className="flex h-full min-h-0 flex-col bg-[var(--surface)]">
-      <header className="flex items-center gap-3 border-b border-[var(--line)] px-4 py-2 text-sm">
+      <header className="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{title}</p>
+          <p className="truncate font-semibold tracking-[-0.01em]">{title}</p>
           <p className="num text-xs text-[var(--ink-muted)]">
             page {visible} of {pages || "…"} · citation {position}
           </p>
@@ -92,7 +92,7 @@ export function PdfViewer({ url, title, citation, position, onClose }: Props) {
         <div className="flex items-center gap-1" role="group" aria-label="Zoom">
           <button
             type="button"
-            className="h-8 w-8 rounded border border-[var(--line)] hover:bg-[var(--surface-2)] disabled:opacity-40"
+            className="h-8 w-8 rounded-full border border-[var(--line)] hover:border-[var(--ink)] disabled:opacity-40"
             onClick={() => setZoomIndex((z) => Math.max(0, z - 1))}
             disabled={zoomIndex === 0}
             aria-label="Zoom out"
@@ -102,7 +102,7 @@ export function PdfViewer({ url, title, citation, position, onClose }: Props) {
           <span className="num w-12 text-center text-xs">{Math.round(ZOOMS[zoomIndex] * 100)}%</span>
           <button
             type="button"
-            className="h-8 w-8 rounded border border-[var(--line)] hover:bg-[var(--surface-2)] disabled:opacity-40"
+            className="h-8 w-8 rounded-full border border-[var(--line)] hover:border-[var(--ink)] disabled:opacity-40"
             onClick={() => setZoomIndex((z) => Math.min(ZOOMS.length - 1, z + 1))}
             disabled={zoomIndex === ZOOMS.length - 1}
             aria-label="Zoom in"
@@ -113,12 +113,12 @@ export function PdfViewer({ url, title, citation, position, onClose }: Props) {
         <button
           type="button"
           onClick={onClose}
-          className="h-8 rounded border border-[var(--line)] px-3 hover:bg-[var(--surface-2)]"
+          className="h-8 rounded-full bg-[var(--ink)] px-4 font-medium text-[var(--bg)]"
         >
-          Close <kbd className="num ml-1 text-xs text-[var(--ink-muted)]">Esc</kbd>
+          Close <kbd className="num ml-1 text-xs opacity-60">Esc</kbd>
         </button>
       </header>
-      <div ref={scroller} className="relative min-h-0 flex-1 overflow-auto bg-[var(--surface-2)] px-6 py-6" data-testid="pdf-scroller">
+      <div ref={scroller} className="relative min-h-0 flex-1 overflow-auto bg-[var(--bg-2)] px-6 py-6" data-testid="pdf-scroller">
         <Document
           file={file}
           options={PDF_OPTIONS}
@@ -139,7 +139,7 @@ export function PdfViewer({ url, title, citation, position, onClose }: Props) {
                   if (node) pageRefs.current.set(n, node);
                   else pageRefs.current.delete(n);
                 }}
-                className="relative mx-auto mb-4 bg-white shadow-[0_1px_0_var(--line)]"
+                className="relative mx-auto mb-4 bg-white shadow-[0_10px_30px_-14px_rgb(0_0_0/0.5)]"
                 style={{ width: renderWidth, height }}
               >
                 {near ? (
