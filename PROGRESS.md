@@ -20,17 +20,15 @@ names (packages, roles, bucket), so file paths in them match the tree.
 - **Docs:** README rewritten (features, Mermaid architecture, stack, quick start, API, testing,
   layout, security); the design spec and roadmap moved to `docs/DESIGN.md`; CLAUDE.md typography
   and handoff rules updated.
-- **Verified locally:** ruff, bandit, mypy clean; pytest `tests/engine` + `tests/api` 288 passed
-  (no database needed); web tsc clean, Vitest 57/57, build OK; new home screenshot.
-- **Not verified locally:** `tests/db`, seed ingestion and Playwright E2E. The local `.env` still
-  has the old `ARTHALENS_*` keys, so the stack could not be rebuilt under the new names. CI
-  provisions Postgres from `init.sh` + migrations and covers the DB tests.
+- **Verified locally on the rebuilt `retailedge` stack (fresh volumes):** `alembic upgrade head`
+  (0002), bucket + CORS set up; ruff, bandit, mypy clean; `uv run pytest` 446 passed (DB tests
+  included); pipelines pytest 142 passed; reranker 9 passed; seed re-ingest 6 PDFs, 1,438 chunks,
+  1,438 Qdrant points, 16 facts; web tsc clean, Vitest 57/57, build OK; Playwright E2E 36/36
+  (desktop + tablet, live Gemini). CI green on the PR, including CodeQL.
 
 ### Exact next task
-Rename the three `ARTHALENS_*_PASSWORD` keys and `POSTGRES_DB` in `.env`, then
-`docker compose -p arthalens stop`, `docker compose -f infra/docker-compose.yml up -d`,
-`uv run alembic upgrade head`, the storage command, seed ingestion, `uv run pytest` and
-`pnpm --filter web e2e`; capture citation and matrix screenshots for the README.
+Capture citation and matrix screenshots of the new UI for the README; then the Phase 1 roadmap in
+`docs/DESIGN.md` (live NSE/BSE ingestion via Airflow).
 
 ### GitHub repository (done 2026-12-08)
 Renamed `arthalens` to `retailedge` (old URLs redirect); description and topics set; squash-only
