@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 const PAGES = [
-  { path: "/", title: "ArthaLens: answers from company filings, with proof" },
-  { path: "/product", title: "Product tour | ArthaLens" },
-  { path: "/filings", title: "Filing explorer | ArthaLens" },
-  { path: "/how-it-works", title: "How it works | ArthaLens" },
-  { path: "/trust", title: "Test results and safety | ArthaLens" },
+  { path: "/", title: "RetailEdge: answers from company filings, with proof" },
+  { path: "/product", title: "Product tour | RetailEdge" },
+  { path: "/filings", title: "Filing explorer | RetailEdge" },
+  { path: "/how-it-works", title: "How it works | RetailEdge" },
+  { path: "/trust", title: "Test results and safety | RetailEdge" },
 ];
 
 for (const { path, title } of PAGES) {

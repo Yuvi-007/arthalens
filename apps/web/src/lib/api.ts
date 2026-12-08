@@ -123,7 +123,7 @@ export async function exportMatrix(matrixId: string, token: string): Promise<voi
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!r.ok) throw new Error(r.status === 404 ? "This matrix has expired. Run it again to export." : `Export failed (${r.status}).`);
-  const name = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ?? "arthalens-matrix.xlsx";
+  const name = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ?? "retailedge-matrix.xlsx";
   const url = URL.createObjectURL(await r.blob());
   const a = document.createElement("a");
   a.href = url;

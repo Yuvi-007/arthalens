@@ -31,11 +31,11 @@ export function Footer() {
       </div>
       <div className="wrap footer__bottom">
         <p className="footer__legal">
-          ArthaLens reports what public NSE and BSE filings say. It is not investment advice and never recommends buying, selling
+          RetailEdge reports what public NSE and BSE filings say. It is not investment advice and never recommends buying, selling
           or holding a security. Test results from {EVAL_DATE}.
         </p>
         <div className="footer__meta">
-          <span className="num">© 2026 ArthaLens</span>
+          <span className="num">© 2026 RetailEdge</span>
           <button type="button" className="footer__top-btn" onClick={() => scrollTo(0)}>
             <ArrowUp size={14} aria-hidden="true" /> Back to top
           </button>

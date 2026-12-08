@@ -3,7 +3,7 @@ import { usePageMeta } from "../lib/seo";
 
 export function NotFound() {
   const { pathname } = useLocation();
-  usePageMeta({ title: "Page not found", description: "This page doesn't exist on ArthaLens.", path: pathname, noindex: true });
+  usePageMeta({ title: "Page not found", description: "This page doesn't exist on RetailEdge.", path: pathname, noindex: true });
 
   return (
     <section className="page-hero notfound" aria-labelledby="nf-title">

@@ -72,7 +72,7 @@ test("companies without filings are not disclosed", async ({ page }) => {
   await page.getByLabel("Question about the indexed filings").fill("What was Infosys's revenue this quarter?");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Not disclosed in indexed filings.")).toBeVisible();
-  await expect(page.getByText("ArthaLens has no filings for that company yet.")).toBeVisible();
+  await expect(page.getByText("RetailEdge has no filings for that company yet.")).toBeVisible();
 });
 
 test("Ctrl+K focuses the question field", async ({ page }) => {

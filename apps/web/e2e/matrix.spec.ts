@@ -31,7 +31,7 @@ test("build a matrix, open a cell's source, move with the keyboard, export to Ex
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export to Excel" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^arthalens-matrix-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  expect(file.suggestedFilename()).toMatch(/^retailedge-matrix-\d{4}-\d{2}-\d{2}\.xlsx$/);
   const bytes = readFileSync(await file.path());
   expect(bytes.subarray(0, 2).toString()).toBe("PK"); // a real .xlsx (zip) archive
 });

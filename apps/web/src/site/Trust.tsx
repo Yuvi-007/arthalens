@@ -8,7 +8,7 @@ import { SectionHead } from "./ui";
 const TONE_LABEL = { good: "Strong", watch: "Improving", weak: "Not reliable yet" } as const;
 
 const LIMITS = [
-  { title: "Only six filings so far", body: "ArthaLens has read HDFC Bank and Bajaj Finserv for Q2 FY27. Ask about anything else and you get “Not disclosed”." },
+  { title: "Only six filings so far", body: "RetailEdge has read HDFC Bank and Bajaj Finserv for Q2 FY27. Ask about anything else and you get “Not disclosed”." },
   { title: "Comparing two companies in one answer", body: "A single answer about two companies often misses one of them. Use the Research Matrix, which asks about each company separately." },
   { title: "The exact figure isn't always there", body: "In 82% of tests the answer contained the figure we expected. When it doesn't, the citation still takes you to the right page." },
   { title: "Tables can be tricky", body: "Figures in complex tables are harder to read correctly than figures in sentences. Always click through to check." },
@@ -17,7 +17,7 @@ const LIMITS = [
 export function Trust() {
   usePageMeta({
     title: "Test results and safety",
-    description: `How ArthaLens scored on ${EVAL_QUESTIONS} test questions on ${EVAL_DATE}, the safety rules it follows, and the things it doesn't do well yet.`,
+    description: `How RetailEdge scored on ${EVAL_QUESTIONS} test questions on ${EVAL_DATE}, the safety rules it follows, and the things it doesn't do well yet.`,
     path: "/trust",
     crumbs: [
       { name: "Home", path: "/" },
@@ -36,7 +36,7 @@ export function Trust() {
             What we tested, what passed, and what didn't
           </h1>
           <p className="page-hero__lede">
-            We ran ArthaLens on {EVAL_QUESTIONS} questions with known answers on {EVAL_DATE}. Here is every result, the
+            We ran RetailEdge on {EVAL_QUESTIONS} questions with known answers on {EVAL_DATE}. Here is every result, the
             weak ones included.
           </p>
           <nav aria-label="On this page" className="jumps">
@@ -62,7 +62,7 @@ export function Trust() {
           <SectionHead id="results-title" title="Test results" />
           <div className="card results-card">
           <table className="results">
-            <caption className="sr-only">ArthaLens test results, {EVAL_DATE}</caption>
+            <caption className="sr-only">RetailEdge test results, {EVAL_DATE}</caption>
             <thead>
               <tr>
                 <th scope="col">What we checked</th>
@@ -126,7 +126,7 @@ export function Trust() {
             ))}
           </ul>
           <p className="section__after">
-            ArthaLens is a research tool, not investment advice. <Link to="/workspace">Try it on a filing</Link>.
+            RetailEdge is a research tool, not investment advice. <Link to="/workspace">Try it on a filing</Link>.
           </p>
         </div>
       </section>

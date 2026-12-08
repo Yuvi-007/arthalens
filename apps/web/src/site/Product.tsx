@@ -84,7 +84,7 @@ export function Product() {
   usePageMeta({
     title: "Product tour",
     description:
-      "See how ArthaLens answers questions from company filings: ask, click a citation to see the source, check the maths, compare companies and export to Excel.",
+      "See how RetailEdge answers questions from company filings: ask, click a citation to see the source, check the maths, compare companies and export to Excel.",
     path: "/product",
     crumbs: [
       { name: "Home", path: "/" },
@@ -118,7 +118,7 @@ export function Product() {
           <div>
           <p className="eyebrow">Product tour</p>
           <h1 id="product-title" className="display display--md">
-            Everything ArthaLens does, in six short scenes
+            Everything RetailEdge does, in six short scenes
           </h1>
           <p className="page-hero__lede">Scroll through, or jump straight to the part you care about.</p>
           <nav aria-label="Tour scenes" className="jumps">

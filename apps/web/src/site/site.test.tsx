@@ -77,7 +77,7 @@ describe("Navbar", () => {
     wrap(<Navbar onOpenPalette={() => undefined} />);
     await user.click(screen.getByRole("button", { name: "Switch to dark theme" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(localStorage.getItem("arthalens:theme:v1")).toBe("dark");
+    expect(localStorage.getItem("retailedge:theme:v1")).toBe("dark");
     await user.click(screen.getByRole("button", { name: "Switch to light theme" }));
     expect(document.documentElement.dataset.theme).toBe("light");
   });
@@ -210,7 +210,7 @@ describe("Product tour", () => {
 describe("SEO helpers", () => {
   it("writes title, description, canonical, OpenGraph and breadcrumbs", () => {
     applyPageMeta({ title: "Trust", description: "d", path: "/trust", crumbs: [{ name: "Home", path: "/" }] });
-    expect(document.title).toBe("Trust | ArthaLens");
+    expect(document.title).toBe("Trust | RetailEdge");
     expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute("content")).toMatch(/\/trust$/);
     const ld = JSON.parse(document.getElementById("route-jsonld")!.textContent!);
     expect(ld["@type"]).toBe("BreadcrumbList");

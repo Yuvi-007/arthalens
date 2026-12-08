@@ -12,7 +12,7 @@ const STORY: { icon: IconKind; title: string; body: string }[] = [
   {
     icon: "sphere",
     title: "Ask in plain English",
-    body: "“What is HDFC Bank's gross NPA ratio?” ArthaLens searches only that company's filings and writes a short answer.",
+    body: "“What is HDFC Bank's gross NPA ratio?” RetailEdge searches only that company's filings and writes a short answer.",
   },
   {
     icon: "cube",
@@ -28,7 +28,7 @@ const STORY: { icon: IconKind; title: string; body: string }[] = [
 
 export function Home() {
   usePageMeta({
-    title: "ArthaLens",
+    title: "RetailEdge",
     description:
       "Ask a question about an Indian company's filings and get a short answer where every number links to the exact page and paragraph it came from.",
     path: "/",
@@ -46,7 +46,7 @@ export function Home() {
               Answers from company filings. Every number shows its source.
             </h1>
             <p className="hero__lede">
-              Ask about any figure in a company's results. ArthaLens answers in a few sentences, and one click opens the
+              Ask about any figure in a company's results. RetailEdge answers in a few sentences, and one click opens the
               exact paragraph on the exact page it came from.
             </p>
             <div className="hero__ctas">
@@ -120,7 +120,7 @@ export function Home() {
           <SectionHead
             id="story-title"
             title="Three steps, and you never have to take its word for it"
-            lede="ArthaLens reads quarterly results, investor slides and earnings-call transcripts so you don't have to scroll through 40-page PDFs."
+            lede="RetailEdge reads quarterly results, investor slides and earnings-call transcripts so you don't have to scroll through 40-page PDFs."
           />
           <ol className="story">
             {STORY.map(({ icon, title, body }, i) => (
@@ -143,7 +143,7 @@ export function Home() {
 
       <section className="section section--inverse" aria-labelledby="wont-title">
         <div className="wrap">
-          <SectionHead id="wont-title" title="What ArthaLens won't do" lede="Saying no is part of the product. These rules are checked in code, not left to the AI." />
+          <SectionHead id="wont-title" title="What RetailEdge won't do" lede="Saying no is part of the product. These rules are checked in code, not left to the AI." />
           <ul className="wont">
             {WONT.map(({ title, body, icon: Icon }) => (
               <li key={title} className="wont__item">
@@ -163,7 +163,7 @@ export function Home() {
             <Link to="/filings" className="teaser">
               <IsoIcon kind="stack" />
               <span className="teaser__kicker">Filing explorer</span>
-              <span className="teaser__title">See the six documents ArthaLens has read</span>
+              <span className="teaser__title">See the six documents RetailEdge has read</span>
               <span className="teaser__body">HDFC Bank and Bajaj Finserv, Q2 FY27, with questions you can try on each.</span>
             </Link>
             <Link to="/how-it-works" className="teaser">

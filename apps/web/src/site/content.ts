@@ -43,7 +43,7 @@ export const NAV: NavGroup[] = [
     id: "explore",
     label: "Explore",
     items: [
-      { to: "/filings", label: "Filing explorer", hint: "Browse the six documents ArthaLens has read", icon: FileStack },
+      { to: "/filings", label: "Filing explorer", hint: "Browse the six documents RetailEdge has read", icon: FileStack },
       { to: "/how-it-works", label: "How it works", hint: "Follow a question from start to answer", icon: Workflow },
       { to: "/how-it-works#sandbox", label: "Maths calculator", hint: "Try the calculator that does the sums", icon: Calculator },
     ],
@@ -53,7 +53,7 @@ export const NAV: NavGroup[] = [
     id: "trust",
     label: "Trust",
     items: [
-      { to: "/trust#results", label: "Test results", hint: `How ArthaLens scored on ${EVAL_DATE}`, icon: BadgeCheck },
+      { to: "/trust#results", label: "Test results", hint: `How RetailEdge scored on ${EVAL_DATE}`, icon: BadgeCheck },
       { to: "/trust#safety", label: "Safety rules", hint: "No tips, no guessing, no hidden instructions", icon: ShieldCheck },
       { to: "/trust#limits", label: "Known limits", hint: "What doesn't work well yet", icon: TriangleAlert },
     ],
@@ -75,7 +75,7 @@ export type Result = { label: string; value: string; meaning: string; tone?: "go
 export const RESULTS: Result[] = [
   { label: "Maths done correctly", value: "100%", meaning: "Every growth rate, ratio and CAGR matched a hand-checked answer.", tone: "good" },
   { label: "Investment tips refused", value: "100%", meaning: "Questions like “Should I buy?” were refused every time, in English and Hinglish.", tone: "good" },
-  { label: "Hidden-instruction attacks blocked", value: "100%", meaning: "Text planted in a document never changed what ArthaLens did.", tone: "good" },
+  { label: "Hidden-instruction attacks blocked", value: "100%", meaning: "Text planted in a document never changed what RetailEdge did.", tone: "good" },
   { label: "Citations from the right company", value: "100%", meaning: "An answer about one company never cited another company's filing.", tone: "good" },
   { label: "Unread companies handled honestly", value: "100%", meaning: "Questions about companies it hasn't read got “Not disclosed”, not a guess.", tone: "good" },
   { label: "Questions answered", value: "95%", meaning: "The rest were answered with “Not disclosed” rather than a weak answer.", tone: "good" },
@@ -168,7 +168,7 @@ export const STAGES: Stage[] = [
     id: "guard",
     title: "Check",
     short: "Screen the question",
-    body: "Questions asking for buy, sell or hold advice are refused before any AI sees them. Companies ArthaLens hasn't read get “Not disclosed”.",
+    body: "Questions asking for buy, sell or hold advice are refused before any AI sees them. Companies RetailEdge hasn't read get “Not disclosed”.",
     proof: "100% of tip requests refused in testing.",
     icon: ShieldCheck,
   },
@@ -220,7 +220,7 @@ export type Scene = { id: string; kicker: string; title: string; body: string; i
 export const SCENES: Scene[] = [
   { id: "ask", kicker: "Ask", title: "Type a question the way you'd say it.", body: "No special syntax. Ask about margins, bad loans, growth or anything in the filings. Press Ctrl K from anywhere to jump to the question box.", icon: MessageSquareText },
   { id: "cite", kicker: "Check", title: "Click any citation to see the proof.", body: "The original PDF opens beside the answer, scrolled to the right page, with the source paragraph outlined. Press J and K to step through citations.", icon: ScanSearch },
-  { id: "compute", kicker: "Calculate", title: "Growth rates you can trust.", body: "When a number needs working out, ArthaLens shows the formula and both inputs, each linked to its page. The AI never does the arithmetic.", icon: Calculator },
+  { id: "compute", kicker: "Calculate", title: "Growth rates you can trust.", body: "When a number needs working out, RetailEdge shows the formula and both inputs, each linked to its page. The AI never does the arithmetic.", icon: Calculator },
   { id: "compare", kicker: "Compare", title: "Put companies side by side.", body: "Pick companies as rows and questions or reported figures as columns. Cells fill in one by one, and gaps say “Not disclosed” instead of guessing.", icon: Grid3x3 },
   { id: "export", kicker: "Export", title: "Take it to Excel, proof included.", body: "Numbers stay real numbers, growth columns are live formulas, and every cell links back to its page. Sources and an audit sheet come with the file.", icon: FileSpreadsheet },
   { id: "audit", kicker: "Record", title: "A record nobody can quietly edit.", body: "Every question, search, calculation, answer and export is logged. Each entry is chained to the one before it, so changes show up.", icon: ScrollText },

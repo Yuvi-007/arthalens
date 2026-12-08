@@ -78,11 +78,11 @@ describe("routes", () => {
   });
 
   const titles: Record<string, RegExp> = {
-    "/": /^ArthaLens: answers from company filings, with proof$/,
-    "/product": /^Product tour \| ArthaLens$/,
-    "/filings": /^Filing explorer \| ArthaLens$/,
-    "/how-it-works": /^How it works \| ArthaLens$/,
-    "/trust": /^Test results and safety \| ArthaLens$/,
+    "/": /^RetailEdge: answers from company filings, with proof$/,
+    "/product": /^Product tour \| RetailEdge$/,
+    "/filings": /^Filing explorer \| RetailEdge$/,
+    "/how-it-works": /^How it works \| RetailEdge$/,
+    "/trust": /^Test results and safety \| RetailEdge$/,
   };
 
   it.each(PUBLIC_PATHS)("%s has one h1, a title, a canonical link and landmarks", async (path) => {
@@ -113,7 +113,7 @@ describe("routes", () => {
     expect(location.pathname).toBe("/matrix");
     expect(await screen.findByRole("button", { name: "Run matrix" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Matrix" })).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() => expect(document.title).toBe("Research Matrix | ArthaLens"));
+    await waitFor(() => expect(document.title).toBe("Research Matrix | RetailEdge"));
     await user.click(screen.getByRole("button", { name: "Question" }));
     expect(location.pathname).toBe("/workspace");
   });

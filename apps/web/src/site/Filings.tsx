@@ -14,7 +14,7 @@ export function Filings() {
   usePageMeta({
     title: "Filing explorer",
     description:
-      "Browse the NSE filings ArthaLens has read for HDFC Bank and Bajaj Finserv (Q2 FY27 results, investor presentations and earnings calls) and try a question on each.",
+      "Browse the NSE filings RetailEdge has read for HDFC Bank and Bajaj Finserv (Q2 FY27 results, investor presentations and earnings calls) and try a question on each.",
     path: "/filings",
     crumbs: [
       { name: "Home", path: "/" },
@@ -54,7 +54,7 @@ export function Filings() {
             The documents behind every answer
           </h1>
           <p className="page-hero__lede">
-            ArthaLens answers only from filings it has read. Right now that is six NSE filings for the quarter ended 30
+            RetailEdge answers only from filings it has read. Right now that is six NSE filings for the quarter ended 30
             September 2026. Pick one and try a question.
           </p>
           </div>
