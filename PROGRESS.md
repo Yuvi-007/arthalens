@@ -18,9 +18,14 @@ All approved fixes from the Session 6 audit are in (Red/Green TDD each; details 
 - **M4** stays a production roadmap item (external anchor for the audit hash chain).
 - Verified: ruff, bandit, mypy clean; pytest 445 passed; pipelines 142 passed; engine eval guardrail
   1.000 (14) and maths 1.000; `evals/gate.py` PASSED; web tsc, vitest 30/30, build OK.
-- Not re-run: the live Gemini answer eval (`evals/results/answers.json` predates M2/M3, so the gate
-  still lists the two M2 items as reported gaps). **Next task:** re-run
-  `uv run python evals/run_answer_eval.py` then `evals/gate.py` to refresh the live numbers.
+- Live Gemini eval re-run (2026-12-08, 61 items): **gate passed, no item regressed.** Unicode cases
+  k01 (zero-width) and k02 (fullwidth) are now refused and gated. Versus the pre-M2/M3 run: maths
+  75% -> 100%, answer rate 90% -> 95%, gold-page precision 50% -> 53%; refusals, unindexed, company
+  precision and injection stay 100%; facts 82%; faithfulness 89% (self-judged). Median latency rose
+  2.4 s -> 9.3 s (not gated; 7 free-tier rate-limit retries during the run, cause not isolated).
+- Found and fixed by that re-run: after M3 fencing the model ignored M# sandbox results (maths fell
+  to 50%). The answer prompt and system prompt now mark sandbox results as trusted (test first).
+- **Next task:** per-company retrieval for free-form comparison questions (still 0/2).
 
 ## Session 6: Security, evals, demo and CI (2026-12-02)
 

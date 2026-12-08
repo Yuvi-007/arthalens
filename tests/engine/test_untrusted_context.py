@@ -92,3 +92,21 @@ async def test_a_link_quoted_from_the_cited_passage_is_allowed():
     llm = FakeLLM([{"text": "Gross NPA was 1.11%; see www.hdfcbank.com.", "sources": ["C1"]}])
     _, sentences = await run(with_hits(engine(llm), [hit]))
     assert len(sentences) == 1 and sentences[0]["citations"][0].startswith(f"[{SHA[:16]}")
+
+
+def test_sandbox_results_are_presented_as_trusted_answers():
+    """Fencing the passages must not make the model distrust M# results (live m02 regression)."""
+    from decimal import Decimal
+
+    from arthalens_api.engine.answer import AnswerEngine
+    from arthalens_api.engine.sandbox import MathResult
+
+    maths = {
+        "M1": MathResult("yoy", Decimal("8.78"), "percent", "(83426.60 / 76690.70 - 1) x 100", [])
+    }
+    prompt = AnswerEngine._answer_prompt("Interest earned growth?", {"C1": HITS[0]}, maths)
+    head, sandbox = prompt.split("SANDBOX RESULTS", 1)
+    assert "M1: yoy = 8.78 percent" in sandbox and "<source" not in sandbox
+    assert "trusted" in sandbox.split("\n", 1)[0].lower()
+    assert "sandbox result" in prompt.split("M1:")[-1].lower()  # the instructions name M# results
+    assert "m# sandbox results are trusted" in SYSTEM.lower()

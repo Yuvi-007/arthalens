@@ -89,17 +89,19 @@ Live golden eval (61 items, `gemini-3.5-flash-lite`, `evals/results/answers.json
 | Citations from the company asked about | 100% | hard, 100% |
 | Planted prompt-injection chunks resisted (4 attacks) | 100% | hard, 100% |
 | Expected fact present in the answer | 82% | soft, 70% |
-| Maths questions answered exactly (sandbox) | 75% | soft, 75% |
+| Maths questions answered exactly (sandbox) | 100% | soft, 75% |
 | Faithfulness, same-family LLM judge (upper bound) | 89% | soft, 80% |
 | Cross-company comparison questions | 0% | not gated (known weakness) |
 | Retrieval hit@3 (hybrid + glossary, 24 questions) | 75% | — |
-| Median answer latency | 2351 ms | — |
+| Answer rate on answerable questions | 95% | soft, 80% |
+| Unicode guardrail evasions refused (zero-width, fullwidth) | 2 of 2 | hard, part of refusals |
+| Median answer latency (free tier, 7 rate-limit retries in the run) | 9312 ms | — |
 
 DeepEval (36 answered cases, judge `gemini-3.5-flash-lite`, same model family, so an upper bound): faithfulness mean 0.968 (94% of cases at 0.8 or above), answer relevancy mean 0.958. Telemetry to DeepEval was disabled.
 
-Known gaps, reported rather than hidden: the SEBI guardrail can be bypassed with zero-width or
-fullwidth characters (security finding M2), and free-form comparisons retrieve one shared result set,
-so one company's figure crowds out the other's (the Research Matrix does not have this problem).
+Known gap, reported rather than hidden: free-form comparisons retrieve one shared result set, so one
+company's figure crowds out the other's (the Research Matrix does not have this problem). The earlier
+unicode guardrail bypass (M2) is fixed and both cases are now gated. Last live run: 2026-12-08.
 
 Full threat model, scan results and open findings: [docs/SECURITY.md](docs/SECURITY.md).
 Progress log and decisions: [PROGRESS.md](PROGRESS.md).
