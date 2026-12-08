@@ -48,7 +48,7 @@ export function Answer({ sentences, done, stage, links, active, onCite }: Props)
                 aria-pressed={isActive}
                 aria-label={`Open source: ${shortLabel(links[c.docId], c.page)}`}
                 data-testid="citation-chip"
-                className={`num mx-0.5 inline-flex items-center rounded border px-1.5 align-baseline text-[12px] leading-5 transition-colors ${
+                className={`num mx-0.5 inline-flex items-center rounded-[6px] border px-1.5 align-baseline text-[12px] leading-5 transition-colors ${
                   isActive
                     ? "border-[var(--amber)] bg-[var(--amber-fill)] text-[var(--amber-ink)]"
                     : "border-[var(--line)] text-[var(--amber-ink)] hover:border-[var(--amber)]"
@@ -71,13 +71,13 @@ export function Answer({ sentences, done, stage, links, active, onCite }: Props)
         </p>
       ) : null}
       {done && done.status === "refused" ? (
-        <div role="status" className="border-l-2 border-[var(--crimson)] pl-4 text-sm">
+        <div role="status" className="rounded-r-[10px] border-l-2 border-[var(--crimson)] bg-[rgb(255_122_135/0.08)] py-3 pl-4 pr-3 text-sm">
           <p className="font-medium">Not answered: this asks for investment advice.</p>
           <p className="mt-1 text-[var(--ink-muted)]">{done.text}</p>
         </div>
       ) : null}
       {done && done.status === "not_disclosed" ? (
-        <div role="status" className="border-l-2 border-[var(--line)] pl-4 text-sm">
+        <div role="status" className="rounded-r-[10px] border-l-2 border-[var(--line-strong)] bg-[var(--surface)] py-3 pl-4 pr-3 text-sm">
           <p className="font-medium">Not disclosed in indexed filings.</p>
           <p className="mt-1 text-[var(--ink-muted)]">{REASONS[done.reason ?? ""] ?? ""}</p>
         </div>

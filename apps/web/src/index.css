@@ -1,43 +1,74 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "@fontsource-variable/martian-mono/wdth.css";
+@import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
 
+/*
+ * ArthaLens design tokens, shared by the public site and the app.
+ * Neel (indigo) ink on a deep night base or cool paper; amber is reserved for citations,
+ * emerald for gains and crimson for risk.
+ */
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+  --font-deva: "Tiro Devanagari Hindi", serif;
 }
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e1116;
-  --surface: #161a22;
-  --surface-2: #1c212b;
-  --line: rgb(255 255 255 / 0.1);
-  --ink: #e6e8ec;
-  --ink-muted: #8b93a3;
+  --bg: #0b0d1f;
+  --bg-2: #0f1226;
+  --surface: #14172e;
+  --surface-2: #1b1f3b;
+  --surface-3: #232848;
+  --line: rgb(200 205 255 / 0.1);
+  --line-strong: rgb(200 205 255 / 0.2);
+  --ink: #e9ebf7;
+  --ink-muted: #a3a8cb;
+  --accent: #9a9fff;
+  --accent-solid: #5a5fef;
+  --on-accent: #ffffff;
+  --accent-fill: rgb(108 114 255 / 0.16);
   --amber: #f2b44b;
-  --amber-ink: #f2b44b;
+  --amber-ink: #f5c46a;
   --amber-fill: rgb(242 180 75 / 0.16);
-  --emerald: #3fb68b;
-  --crimson: #e5484d;
-  --focus: #f2b44b;
+  --emerald: #3fcf9a;
+  --crimson: #ff7a87;
+  --focus: #9a9fff;
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 32px 80px -32px rgb(0 0 0 / 0.75);
+  --glass: rgb(11 13 31 / 0.72);
+  --paper: #f7f7f3;
+  --paper-ink: #1c1f2e;
+  --paper-rule: #d8dbe6;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #fafaf7;
+  --bg: #f6f7fb;
+  --bg-2: #eef0f8;
   --surface: #ffffff;
-  --surface-2: #f1f1ec;
-  --line: rgb(20 23 28 / 0.1);
-  --ink: #14171c;
-  --ink-muted: #5b6270;
+  --surface-2: #eef0f8;
+  --surface-3: #e3e6f3;
+  --line: rgb(17 20 51 / 0.1);
+  --line-strong: rgb(17 20 51 / 0.2);
+  --ink: #111433;
+  --ink-muted: #4b5075;
+  --accent: #3f45d6;
+  --accent-solid: #3f45d6;
+  --on-accent: #ffffff;
+  --accent-fill: rgb(63 69 214 / 0.1);
   --amber: #e0a12f;
-  --amber-ink: #9a6400;
+  --amber-ink: #8a5a00;
   --amber-fill: rgb(224 161 47 / 0.2);
-  --emerald: #1f7a5a;
-  --crimson: #c62f35;
-  --focus: #9a6400;
+  --emerald: #157a55;
+  --crimson: #c2283a;
+  --focus: #3f45d6;
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 70px -34px rgb(17 20 51 / 0.35);
+  --glass: rgb(246 247 251 / 0.78);
+  --paper: #ffffff;
+  --paper-ink: #1c1f2e;
+  --paper-rule: #dfe2ec;
 }
 
 html,
@@ -54,11 +85,19 @@ body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
 }
 
+::selection {
+  background: var(--accent-fill);
+}
+
+/* Every figure, citation and code-like label uses fixed-width digits. */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-stretch: 92%;
+  letter-spacing: -0.01em;
 }
 
 @layer base {
@@ -66,24 +105,25 @@ body {
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }
 
 .skip-link {
   position: absolute;
   left: 12px;
-  top: -40px;
-  z-index: 50;
-  padding: 6px 10px;
+  top: -64px;
+  z-index: 80;
+  padding: 8px 12px;
+  border-radius: 8px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
 }
 .skip-link:focus {
   top: 8px;
 }
 
-/* The one orchestrated moment: the amber box traces in when a citation opens. */
+/* The citation highlight drawn over the PDF page. Coordinates come from PdfViewer; only paint lives here. */
 @keyframes trace {
   from {
     opacity: 0;
@@ -103,7 +143,92 @@ body {
   animation: trace 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
 }
+
+/* Route-loading state. */
+.brand-loader {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.brand-loader__line {
+  fill: var(--ink-muted);
+  opacity: 0.4;
+}
+.brand-loader__line--hit {
+  fill: var(--ink);
+  opacity: 0.85;
+}
+.brand-loader__box {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  animation: brand-trace 1.3s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes brand-trace {
+  0% {
+    stroke-dashoffset: 100;
+    fill: transparent;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    fill: transparent;
+  }
+  80%,
+  100% {
+    stroke-dashoffset: 0;
+    fill: var(--amber-fill);
+  }
+}
+
+/* Shared wordmark: the Devanagari अर्थ ("artha": meaning, wealth) inside a citation box. */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+.wordmark__glyph {
+  display: inline-grid;
+  place-items: center;
+  height: 26px;
+  padding: 0 6px 2px;
+  border: 1.5px solid var(--amber);
+  border-radius: 6px;
+  background: var(--amber-fill);
+  font-family: var(--font-deva);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+}
+.wordmark__text {
+  font-weight: 650;
+  font-stretch: 112%;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+/* Keyboard hints in the app bar. */
+.app-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .brand-loader__box {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill: var(--amber-fill);
+  }
   .highlight {
     animation: none;
   }

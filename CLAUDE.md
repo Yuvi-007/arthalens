@@ -38,7 +38,7 @@ Do NOT generate generic white/purple Tailwind templates, flat default shadcn car
 Channel the craft of top **Dribbble**, **Awwwards**, and **Framer** fintech/SaaS showcases—specifically blending **Linear** (precision dark/light surfaces, keyboard-first UX), **Stripe** (crisp editorial typography & data clarity), **Raycast** (`Cmd+K` command palette), and **Bloomberg Terminal** (high-density institutional information hierarchy).
 
 ### Concrete UI Rules
-- **Typography:** Pair a sharp editorial display/UI sans (e.g., `Geist` or `Plus Jakarta Sans`) with a strict tabular monospace (`JetBrains Mono` with `font-variant-numeric: tabular-nums`) for all ₹ Crores figures, percentages, and citation badges.
+- **Typography:** `Mona Sans Variable` (width axis: wide for display, normal for UI) with `Martian Mono Variable` (`font-variant-numeric: tabular-nums`, the `.num` class) for all ₹ Crores figures, percentages and citation badges; `Tiro Devanagari Hindi` only for the अर्थ glyph in the wordmark.
 - **Color & Depth:** Refined obsidian/slate dark mode (and crisp paper-white light mode) with subtle 1px hairline borders (`border-white/10`), restrained semantic accents (emerald for positive deltas, amber for citations, crimson for risk flags), and subtle glassmorphic command bars—never loud gradients.
 - **Signature Interactions:**
   - **Split-Screen Citation Sync:** Clicking `[HDFC-Q3:p14]` smoothly scrolls the right-hand S3 PDF viewer to page 14 and animates a translucent amber bounding box over the exact source paragraph.

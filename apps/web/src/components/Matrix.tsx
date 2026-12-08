@@ -105,10 +105,10 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
   return (
     <div className="space-y-6">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Companies</legend>
+        <legend className="mb-1 text-[13px] font-semibold text-[var(--ink-muted)]">Companies</legend>
         <div className="flex flex-wrap gap-2">
           {companies.map((c) => (
-            <label key={c.isin} className="flex items-center gap-2 rounded border border-[var(--line)] px-3 py-1.5 text-sm">
+            <label key={c.isin} className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm transition-colors hover:border-[var(--line-strong)] has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--accent-fill)]">
               <input
                 type="checkbox"
                 checked={rows.has(c.isin)}
@@ -127,10 +127,10 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
         </div>
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Columns</legend>
+        <legend className="mb-1 text-[13px] font-semibold text-[var(--ink-muted)]">Columns</legend>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
-            <label key={p.id} className="flex items-center gap-2 rounded border border-[var(--line)] px-3 py-1.5 text-sm">
+            <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm transition-colors hover:border-[var(--line-strong)] has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--accent-fill)]">
               <input type="checkbox" checked={columns.some((c) => c.id === p.id)} onChange={() => toggleColumn(p)} />
               {p.label}
               <span className="text-xs text-[var(--ink-muted)]">{p.kind === "metric" ? "reported figure" : "cited answer"}</span>
@@ -155,9 +155,9 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             placeholder="Add a question column, e.g. What did management say about margins?"
-            className="min-w-0 flex-1 rounded border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm outline-none focus:border-[var(--amber)]"
+            className="min-w-0 flex-1 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
           />
-          <button type="submit" className="rounded border border-[var(--line)] px-3 text-sm hover:bg-[var(--surface-2)]">
+          <button type="submit" className="rounded-[10px] border border-[var(--line)] px-3 text-sm hover:bg-[var(--surface-2)]">
             Add column
           </button>
         </form>
@@ -168,7 +168,7 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
           type="button"
           onClick={() => void run()}
           disabled={running || !shownRows.length || !columns.length}
-          className="h-9 whitespace-nowrap rounded bg-[var(--ink)] px-4 text-sm font-medium text-[var(--bg)] disabled:opacity-40"
+          className="h-10 whitespace-nowrap rounded-[10px] bg-[var(--accent-solid)] px-5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-40"
         >
           {running ? "Running…" : "Run matrix"}
         </button>
@@ -176,7 +176,7 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
           type="button"
           onClick={() => matrixId && exportMatrix(matrixId, token).catch((e: Error) => setError(e.message))}
           disabled={!matrixId || running}
-          className="h-9 whitespace-nowrap rounded border border-[var(--line)] px-4 text-sm hover:bg-[var(--surface-2)] disabled:opacity-40"
+          className="h-10 whitespace-nowrap rounded-[10px] border border-[var(--line-strong)] px-4 text-sm hover:bg-[var(--surface-2)] disabled:opacity-40"
         >
           Export to Excel
         </button>
@@ -187,7 +187,7 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
       {error ? <p className="text-sm text-[var(--crimson)]">{error}</p> : null}
 
       {Object.keys(cells).length || running ? (
-        <div className="overflow-auto rounded border border-[var(--line)]">
+        <div className="overflow-auto rounded-[14px] border border-[var(--line)] bg-[var(--bg-2)]">
           <table ref={grid} role="grid" aria-label="Research matrix" onKeyDown={onGridKey} className="w-full border-collapse text-sm">
             <thead>
               <tr>
@@ -244,7 +244,7 @@ export function Matrix({ token, companies, links, active, onCite, onCitations }:
                                     onClick={() => onCite(raw)}
                                     aria-pressed={active === raw}
                                     data-testid="citation-chip"
-                                    className={`num whitespace-nowrap rounded border px-1.5 text-[11px] leading-5 ${active === raw ? "border-[var(--amber)] bg-[var(--amber-fill)]" : "border-[var(--line)]"} text-[var(--amber-ink)]`}
+                                    className={`num whitespace-nowrap rounded-[6px] border px-1.5 text-[11px] leading-5 ${active === raw ? "border-[var(--amber)] bg-[var(--amber-fill)]" : "border-[var(--line)]"} text-[var(--amber-ink)]`}
                                   >
                                     {shortLabel(links[cite.docId], cite.page)}
                                   </button>
