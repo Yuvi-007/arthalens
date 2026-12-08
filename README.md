@@ -10,7 +10,10 @@ came from, highlighted in the original PDF.
 ![Postgres 16](https://img.shields.io/badge/postgres-16-336791)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-![RetailEdge home page: answers from company filings, every number shows its source](docs/screenshots/home.png)
+![A cited answer in the workspace: the citation opens HDFC Bank's results on page 21 with the source paragraph boxed in amber](docs/screenshots/workspace-citation.png)
+
+<sub>Live answer from the workspace. Clicking `HDFC Bank Results FY27:p21` opened the filing at page
+21 and boxed the exact paragraph the 1.11% came from.</sub>
 
 RetailEdge reads NSE and BSE filings (quarterly results, investor presentations and earnings-call
 transcripts) and answers questions about them. Three rules make the answers trustworthy:
@@ -54,6 +57,11 @@ The current build covers HDFC Bank and Bajaj Finserv for Q2 FY27 (six filings, 1
 | **Company scope** | A question about one company only searches that company's filings. Listed companies that are not indexed yet get "Not disclosed" before any model call. |
 | **Audit ledger** | Every query, retrieval, computation, answer and export is written to a hash-chained, append-only Postgres table under row-level security. |
 | **Keyboard-first UI** | `Ctrl K` to ask or jump, `J` / `K` to move between citations, `Esc` to close the viewer. Light theme by default, graphite dark mode on request. |
+
+| Research Matrix | Home page |
+| :--- | :--- |
+| ![A completed Research Matrix comparing Bajaj Finserv and HDFC Bank on gross NPA, total income and net profit growth, each cell with gold citation tags](docs/screenshots/research-matrix.png) | ![The RetailEdge home page: answers from company filings, every number shows its source](docs/screenshots/home.png) |
+| Two companies by three questions. Figures come straight from the results table or the math sandbox (the 4.66% shows its working), and a missing figure says "Not disclosed" instead of guessing. | The public site explains the product in plain English, with a live "click the number, see where it came from" demo. |
 
 ## How it works
 
