@@ -4,7 +4,7 @@
 results and get a short answer in which every sentence links to the exact page and paragraph it
 came from, highlighted in the original PDF.
 
-[![CI](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvi-007/arthalens/actions/workflows/ci.yml)
+[![CI](https://github.com/Yuvi-007/retailedge/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvi-007/retailedge/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![React 19](https://img.shields.io/badge/react-19-149eca)
 ![Postgres 16](https://img.shields.io/badge/postgres-16-336791)

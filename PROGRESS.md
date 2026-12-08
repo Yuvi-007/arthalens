@@ -30,8 +30,14 @@ names (packages, roles, bucket), so file paths in them match the tree.
 Rename the three `ARTHALENS_*_PASSWORD` keys and `POSTGRES_DB` in `.env`, then
 `docker compose -p arthalens stop`, `docker compose -f infra/docker-compose.yml up -d`,
 `uv run alembic upgrade head`, the storage command, seed ingestion, `uv run pytest` and
-`pnpm --filter web e2e`; capture citation and matrix screenshots for the README. Optionally rename
-the GitHub repository and update the CI badge URL.
+`pnpm --filter web e2e`; capture citation and matrix screenshots for the README.
+
+### GitHub repository (done 2026-12-08)
+Renamed `arthalens` to `retailedge` (old URLs redirect); description and topics set; squash-only
+merges with branch auto-delete; Dependabot alerts, security updates and grouped weekly version
+updates (`.github/dependabot.yml`); secret scanning with push protection; CodeQL default setup
+(Python, JS/TS, Actions); `main` protected (PR required, the four CI jobs must pass and be up to
+date, no force pushes or deletion, linear history).
 
 ## Frontend v3 restyle (2026-12-08), branch `feat/frontend-v2`
 
