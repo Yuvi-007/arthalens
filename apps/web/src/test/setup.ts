@@ -28,8 +28,12 @@ class IO {
   constructor(cb: IntersectionObserverCallback) {
     this.cb = cb;
   }
+  // Browsers deliver entries asynchronously, never inside observe(). framer-motion 15's useInView
+  // relies on that: its callback calls the `stop` that observe()'s caller is still assigning.
   observe(target: Element) {
-    this.cb([{ isIntersecting: true, intersectionRatio: 1, target } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+    queueMicrotask(() =>
+      this.cb([{ isIntersecting: true, intersectionRatio: 1, target } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver),
+    );
   }
   unobserve() {}
   disconnect() {}
