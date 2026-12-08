@@ -14,61 +14,82 @@
   --font-deva: "Tiro Devanagari Hindi", serif;
 }
 
+/* Light is the default: paper white, ink black, chrome greys and one gold accent. */
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0b0d1f;
-  --bg-2: #0f1226;
-  --surface: #14172e;
-  --surface-2: #1b1f3b;
-  --surface-3: #232848;
-  --line: rgb(200 205 255 / 0.1);
-  --line-strong: rgb(200 205 255 / 0.2);
-  --ink: #e9ebf7;
-  --ink-muted: #a3a8cb;
-  --accent: #9a9fff;
-  --accent-solid: #5a5fef;
-  --on-accent: #ffffff;
-  --accent-fill: rgb(108 114 255 / 0.16);
-  --amber: #f2b44b;
-  --amber-ink: #f5c46a;
-  --amber-fill: rgb(242 180 75 / 0.16);
-  --emerald: #3fcf9a;
-  --crimson: #ff7a87;
-  --focus: #9a9fff;
-  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 32px 80px -32px rgb(0 0 0 / 0.75);
-  --glass: rgb(11 13 31 / 0.72);
-  --paper: #f7f7f3;
-  --paper-ink: #1c1f2e;
-  --paper-rule: #d8dbe6;
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f7fb;
-  --bg-2: #eef0f8;
+  --bg: #f5f5f4;
+  --bg-2: #efefed;
   --surface: #ffffff;
-  --surface-2: #eef0f8;
-  --surface-3: #e3e6f3;
-  --line: rgb(17 20 51 / 0.1);
-  --line-strong: rgb(17 20 51 / 0.2);
-  --ink: #111433;
-  --ink-muted: #4b5075;
-  --accent: #3f45d6;
-  --accent-solid: #3f45d6;
+  --surface-2: #f2f2f0;
+  --surface-3: #e8e8e5;
+  --line: rgb(13 13 15 / 0.08);
+  --line-strong: rgb(13 13 15 / 0.16);
+  --ink: #0d0d0f;
+  --ink-muted: #5c5e66;
+  --accent: #7d5f14;
+  --accent-solid: #0d0d0f;
   --on-accent: #ffffff;
-  --accent-fill: rgb(63 69 214 / 0.1);
-  --amber: #e0a12f;
-  --amber-ink: #8a5a00;
-  --amber-fill: rgb(224 161 47 / 0.2);
-  --emerald: #157a55;
+  --accent-fill: rgb(201 164 76 / 0.14);
+  --amber: #c9a44c;
+  --amber-ink: #7a5a12;
+  --amber-fill: rgb(201 164 76 / 0.18);
+  --emerald: #137a52;
   --crimson: #c2283a;
-  --focus: #3f45d6;
-  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 70px -34px rgb(17 20 51 / 0.35);
-  --glass: rgb(246 247 251 / 0.78);
+  --focus: #0d0d0f;
+  --shadow-sm: 0 1px 2px rgb(13 13 15 / 0.05), 0 4px 14px -6px rgb(13 13 15 / 0.08);
+  --shadow-lg: 0 1px 2px rgb(13 13 15 / 0.04), 0 30px 70px -30px rgb(13 13 15 / 0.22);
+  --glass: rgb(245 245 244 / 0.82);
   --paper: #ffffff;
-  --paper-ink: #1c1f2e;
-  --paper-rule: #dfe2ec;
+  --paper-ink: #1c1d22;
+  --paper-rule: #e2e2df;
+  /* chrome and gold for the isometric scene and icons */
+  --chrome-top: #fbfbfc;
+  --chrome-left: #c7cad1;
+  --chrome-right: #e4e6ea;
+  --chrome-edge: #9fa3ac;
+  --gold-top: #f7e9b8;
+  --gold-left: #c9a44c;
+  --gold-right: #e8cf85;
+  --scene-shadow: rgb(13 13 15 / 0.12);
+}
+
+/* Graphite dark mode: the same chrome-and-gold story at night. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --bg-2: #131316;
+  --surface: #18181b;
+  --surface-2: #202024;
+  --surface-3: #2a2a2f;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --ink: #f2f2f0;
+  --ink-muted: #a3a3aa;
+  --accent: #e2c675;
+  --accent-solid: #f2f2f0;
+  --on-accent: #0e0e10;
+  --accent-fill: rgb(226 198 117 / 0.14);
+  --amber: #e2c675;
+  --amber-ink: #ecd38b;
+  --amber-fill: rgb(226 198 117 / 0.16);
+  --emerald: #3fcf9a;
+  --crimson: #ff7a87;
+  --focus: #e2c675;
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 18px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 32px 80px -32px rgb(0 0 0 / 0.8);
+  --glass: rgb(14 14 16 / 0.78);
+  --paper: #f7f7f5;
+  --paper-ink: #1c1d22;
+  --paper-rule: #dcdcd8;
+  --chrome-top: #e9eaee;
+  --chrome-left: #7d818b;
+  --chrome-right: #b3b7bf;
+  --chrome-edge: #5d616a;
+  --gold-top: #f3e1a2;
+  --gold-left: #a8842f;
+  --gold-right: #d6b765;
+  --scene-shadow: rgb(0 0 0 / 0.45);
 }
 
 html,
@@ -139,7 +160,7 @@ body {
   border: 2px solid var(--amber);
   background: var(--amber-fill);
   border-radius: 3px;
-  box-shadow: 0 0 0 4px rgb(242 180 75 / 0.12);
+  box-shadow: 0 0 0 4px rgb(201 164 76 / 0.14);
   animation: trace 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
 }
@@ -182,35 +203,34 @@ body {
   }
 }
 
-/* Shared wordmark: the Devanagari अर्थ ("artha": meaning, wealth) inside a citation box. */
+/* Shared wordmark: the name, then अर्थ ("artha": meaning, wealth) in an inverted ink box. */
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   color: var(--ink);
 }
 .wordmark__glyph {
   display: inline-grid;
   place-items: center;
-  height: 26px;
+  height: 24px;
   padding: 0 6px 2px;
-  border: 1.5px solid var(--amber);
-  border-radius: 6px;
-  background: var(--amber-fill);
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
   font-family: var(--font-deva);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1;
-  color: var(--ink);
 }
 .wordmark__text {
-  font-weight: 650;
-  font-stretch: 112%;
-  font-size: 16px;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.045em;
 }
 
 /* Keyboard hints in the app bar. */
 .app-kbd {
+  font-family: var(--font-mono);
   display: inline-grid;
   place-items: center;
   min-width: 20px;

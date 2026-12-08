@@ -72,14 +72,21 @@ describe("Navbar", () => {
 
   it("toggles and remembers the theme", async () => {
     const user = userEvent.setup();
-    document.documentElement.dataset.theme = "dark";
-    localStorage.removeItem("arthalens:theme:v1");
+    const { setTheme } = await import("../lib/theme");
+    setTheme("light");
     wrap(<Navbar onOpenPalette={() => undefined} />);
-    await user.click(screen.getByRole("button", { name: "Switch to light theme" }));
-    expect(document.documentElement.dataset.theme).toBe("light");
-    expect(localStorage.getItem("arthalens:theme:v1")).toBe("light");
     await user.click(screen.getByRole("button", { name: "Switch to dark theme" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("arthalens:theme:v1")).toBe("dark");
+    await user.click(screen.getByRole("button", { name: "Switch to light theme" }));
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("shows app controls and no quick jump inside the workspace", () => {
+    wrap(<Navbar app={<button type="button">Question</button>} />);
+    expect(screen.getByRole("button", { name: "Question" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Quick jump/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open workspace" })).not.toBeInTheDocument();
   });
 });
 

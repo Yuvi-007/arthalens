@@ -6,9 +6,10 @@ export const THEME_KEY = "arthalens:theme:v1";
 
 export function readTheme(): Theme {
   try {
-    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    // Light is the default look; dark only when the visitor chose it.
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 
@@ -41,7 +42,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, get, () => "dark" as Theme);
+  const theme = useSyncExternalStore(subscribe, get, () => "light" as Theme);
   const toggle = useCallback(() => setTheme(get() === "dark" ? "light" : "dark"), []);
   return { theme, setTheme, toggle };
 }

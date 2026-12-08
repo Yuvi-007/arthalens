@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePageMeta } from "../lib/seo";
 import { SCENES } from "./content";
+import { IsoIcon } from "./iso";
 import { useHashScroll, useScrollTo } from "./scroll";
 
 /** A small, honest picture of each feature, drawn from the real interface's parts. */
@@ -113,7 +114,8 @@ export function Product() {
   return (
     <>
       <section className="page-hero" aria-labelledby="product-title">
-        <div className="wrap">
+        <div className="wrap page-hero__grid">
+          <div>
           <p className="eyebrow">Product tour</p>
           <h1 id="product-title" className="display display--md">
             Everything ArthaLens does, in six short scenes
@@ -136,6 +138,10 @@ export function Product() {
               </button>
             ))}
           </nav>
+          </div>
+          <div className="page-hero__art">
+            <IsoIcon kind="bars" size={148} />
+          </div>
         </div>
       </section>
 

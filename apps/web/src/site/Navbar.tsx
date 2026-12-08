@@ -1,9 +1,11 @@
+import "./chrome.css";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTheme } from "../lib/theme";
 import { NAV, type NavGroup } from "./content";
+import { type IconKind, IsoIcon } from "./iso";
 import { Wordmark } from "./Wordmark";
 
 function focusLink(panel: HTMLElement | null, index: number | "first" | "last") {
@@ -12,6 +14,8 @@ function focusLink(panel: HTMLElement | null, index: number | "first" | "last") 
   const i = index === "first" ? 0 : index === "last" ? links.length - 1 : (index + links.length) % links.length;
   links[i].focus();
 }
+
+const FEATURE_ICON: Record<string, IconKind> = { product: "bars", explore: "stack", trust: "cube" };
 
 type MenuProps = {
   group: NavGroup;
@@ -135,6 +139,7 @@ function MegaMenu({ group, open, pendingFocus, onFocused, onOpen, onClose }: Men
               ))}
             </ul>
             <Link to={group.feature.to} className="mm__feature" data-menu-item onClick={() => close()}>
+              <IsoIcon kind={FEATURE_ICON[group.id] ?? "cube"} size={52} />
               <span className="mm__feature-title">{group.feature.title}</span>
               <span className="mm__feature-body">{group.feature.body}</span>
               <span className="mm__feature-cta">
@@ -148,7 +153,15 @@ function MegaMenu({ group, open, pendingFocus, onFocused, onOpen, onClose }: Men
   );
 }
 
-export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
+type NavbarProps = {
+  /** Opens the site's Ctrl K quick jump. Omitted in the app, where Ctrl K focuses the question. */
+  onOpenPalette?: () => void;
+  /** App controls (question/matrix switch) shown in the bar on /workspace and /matrix. */
+  app?: ReactNode;
+};
+
+/** One navbar for every page: the public site and the workspace and matrix. */
+export function Navbar({ onOpenPalette, app }: NavbarProps) {
   const { theme, toggle } = useTheme();
   const location = useLocation();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -196,7 +209,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
   }, [drawer]);
 
   return (
-    <header className="nav" data-scrolled={scrolled || undefined}>
+    <header className={app ? "nav nav--app" : "nav"} data-scrolled={scrolled || undefined}>
       <nav ref={nav} aria-label="Main" className="nav__inner">
         <Link to="/" className="nav__brand" aria-label="ArthaLens home">
           <Wordmark />
@@ -222,18 +235,24 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
           </NavLink>
         </div>
 
+        {app ? <div className="nav__app">{app}</div> : null}
+
         <div className="nav__actions">
-          <button type="button" className="nav__jump" onClick={onOpenPalette} aria-label="Quick jump (Ctrl K)">
-            <Search size={15} aria-hidden="true" />
-            <span className="nav__jump-text">Jump to…</span>
-            <kbd className="num">Ctrl K</kbd>
-          </button>
+          {onOpenPalette ? (
+            <button type="button" className="nav__jump" onClick={onOpenPalette} aria-label="Quick jump (Ctrl K)">
+              <Search size={15} aria-hidden="true" />
+              <span className="nav__jump-text">Jump to…</span>
+              <kbd className="kbd">Ctrl K</kbd>
+            </button>
+          ) : null}
           <button type="button" className="icon-btn" onClick={toggle} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
             {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
           </button>
-          <Link to="/workspace" className="btn btn--primary nav__cta">
-            Open workspace
-          </Link>
+          {app ? null : (
+            <Link to="/workspace" className="btn btn--primary nav__cta">
+              Open workspace
+            </Link>
+          )}
           <button
             ref={drawerButton}
             type="button"
@@ -282,9 +301,11 @@ export function Navbar({ onOpenPalette }: { onOpenPalette: () => void }) {
               ))}
             </div>
             <div className="drawer__foot">
-              <button type="button" className="btn btn--ghost" onClick={onOpenPalette}>
-                <Search size={15} aria-hidden="true" /> Jump to a page
-              </button>
+              {onOpenPalette ? (
+                <button type="button" className="btn btn--ghost" onClick={onOpenPalette}>
+                  <Search size={15} aria-hidden="true" /> Jump to a page
+                </button>
+              ) : null}
               <Link to="/workspace" className="btn btn--primary">
                 Open workspace
               </Link>

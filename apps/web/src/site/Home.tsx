@@ -1,25 +1,26 @@
-import { ArrowRight, FileSpreadsheet, MessageSquareText, ScanSearch } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { EXAMPLE_QUESTIONS, workspaceLink } from "../lib/examples";
 import { usePageMeta } from "../lib/seo";
 import { EVAL_DATE, EVAL_QUESTIONS, HEADLINE_FIGURES, WONT } from "./content";
 import { useHashScroll } from "./scroll";
+import { type IconKind, IsoIcon, IsoScene } from "./iso";
 import { Counter, SectionHead, TraceBox } from "./ui";
 import { VerifyDemo } from "./VerifyDemo";
 
-const STORY = [
+const STORY: { icon: IconKind; title: string; body: string }[] = [
   {
-    icon: MessageSquareText,
+    icon: "sphere",
     title: "Ask in plain English",
     body: "“What is HDFC Bank's gross NPA ratio?” ArthaLens searches only that company's filings and writes a short answer.",
   },
   {
-    icon: ScanSearch,
+    icon: "cube",
     title: "Check the proof",
     body: "Every sentence carries a citation. Click it and the original PDF opens beside the answer, with the paragraph outlined.",
   },
   {
-    icon: FileSpreadsheet,
+    icon: "grid",
     title: "Compare and export",
     body: "Put several companies in a grid, fill it in one go, and download an Excel file where every cell links back to its page.",
   },
@@ -56,6 +57,35 @@ export function Home() {
                 Take the tour
               </Link>
             </div>
+            <p className="hero__trust">
+              <span>
+                <b className="num">100%</b> maths correct
+              </span>
+              <span>
+                <b className="num">100%</b> tips refused
+              </span>
+              <span>
+                <b className="num">{EVAL_QUESTIONS}</b> test questions
+              </span>
+            </p>
+          </div>
+          <div className="hero__art">
+            <IsoScene />
+          </div>
+        </div>
+      </section>
+
+      <section className="demo" aria-labelledby="demo-title">
+        <div className="wrap demo__grid">
+          <div className="demo__copy">
+            <p className="eyebrow">Try it here</p>
+            <h2 id="demo-title" className="s-h2">
+              Click the number. See where it came from.
+            </h2>
+            <p className="s-lede">
+              These are real answers from HDFC Bank's Q2 FY27 results. Pick a question, then click the highlighted figure to
+              open its source paragraph, exactly as the workspace does with the full PDF.
+            </p>
           </div>
           <VerifyDemo />
         </div>
@@ -63,23 +93,25 @@ export function Home() {
 
       <section className="band" aria-labelledby="figures-title">
         <div className="wrap">
-          <h2 id="figures-title" className="band__title">
-            Tested on {EVAL_QUESTIONS} questions on {EVAL_DATE}
-          </h2>
-          <ul className="figures">
-            {HEADLINE_FIGURES.map((f) => (
-              <li key={f.label} className="figure">
-                <span className="figure__value">
-                  <Counter value={f.value} prefix={f.prefix} suffix={f.suffix} />
-                </span>
-                <span className="figure__label">{f.label}</span>
-                <span className="figure__note">{f.note}</span>
-              </li>
-            ))}
-          </ul>
-          <Link to="/trust" className="link-arrow">
-            Read every result, including the weak ones <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          <div className="card band__panel">
+            <h2 id="figures-title" className="band__title">
+              Tested on {EVAL_QUESTIONS} questions on {EVAL_DATE}
+            </h2>
+            <ul className="figures">
+              {HEADLINE_FIGURES.map((f) => (
+                <li key={f.label} className="figure">
+                  <span className="figure__value">
+                    <Counter value={f.value} prefix={f.prefix} suffix={f.suffix} />
+                  </span>
+                  <span className="figure__label">{f.label}</span>
+                  <span className="figure__note">{f.note}</span>
+                </li>
+              ))}
+            </ul>
+            <Link to="/trust" className="link-arrow">
+              Read every result, including the weak ones <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -91,13 +123,15 @@ export function Home() {
             lede="ArthaLens reads quarterly results, investor slides and earnings-call transcripts so you don't have to scroll through 40-page PDFs."
           />
           <ol className="story">
-            {STORY.map(({ icon: Icon, title, body }, i) => (
+            {STORY.map(({ icon, title, body }, i) => (
               <li key={title}>
                 <TraceBox className="story__card" delay={i * 0.15}>
-                  <span className="story__step num" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <Icon size={22} aria-hidden="true" className="story__icon" />
+                  <div className="story__top">
+                    <IsoIcon kind={icon} size={64} />
+                    <span className="story__step num" aria-hidden="true">
+                      0{i + 1}
+                    </span>
+                  </div>
                   <h3>{title}</h3>
                   <p>{body}</p>
                 </TraceBox>
@@ -127,16 +161,19 @@ export function Home() {
           <SectionHead id="next-title" title="Pick a place to start" />
           <div className="teasers">
             <Link to="/filings" className="teaser">
+              <IsoIcon kind="stack" />
               <span className="teaser__kicker">Filing explorer</span>
               <span className="teaser__title">See the six documents ArthaLens has read</span>
               <span className="teaser__body">HDFC Bank and Bajaj Finserv, Q2 FY27, with questions you can try on each.</span>
             </Link>
             <Link to="/how-it-works" className="teaser">
+              <IsoIcon kind="bars" />
               <span className="teaser__kicker">How it works</span>
               <span className="teaser__title">Follow one question from start to answer</span>
               <span className="teaser__body">Eight steps, and a calculator you can try yourself.</span>
             </Link>
             <Link to="/matrix" className="teaser">
+              <IsoIcon kind="grid" />
               <span className="teaser__kicker">Research Matrix</span>
               <span className="teaser__title">Compare companies in a grid</span>
               <span className="teaser__body">Fill it in, then export to Excel with links back to every page.</span>
@@ -146,7 +183,9 @@ export function Home() {
       </section>
 
       <section className="cta" aria-labelledby="cta-title">
-        <div className="wrap cta__inner">
+        <div className="wrap">
+          <div className="card cta__inner">
+          <IsoIcon kind="coin" size={64} />
           <h2 id="cta-title" className="s-h2">
             Try one of these
           </h2>
@@ -159,6 +198,7 @@ export function Home() {
               </li>
             ))}
           </ul>
+          </div>
         </div>
       </section>
     </>

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { workspaceLink } from "../lib/examples";
 import { usePageMeta } from "../lib/seo";
 import { FILINGS, type Filing } from "./content";
+import { IsoIcon } from "./iso";
 import { useHashScroll } from "./scroll";
 
 const COMPANIES = ["All", "HDFC Bank", "Bajaj Finserv"] as const;
@@ -46,7 +47,8 @@ export function Filings() {
   return (
     <>
       <section className="page-hero" aria-labelledby="filings-title">
-        <div className="wrap">
+        <div className="wrap page-hero__grid">
+          <div>
           <p className="eyebrow">Filing explorer</p>
           <h1 id="filings-title" className="display display--md">
             The documents behind every answer
@@ -55,6 +57,10 @@ export function Filings() {
             ArthaLens answers only from filings it has read. Right now that is six NSE filings for the quarter ended 30
             September 2026. Pick one and try a question.
           </p>
+          </div>
+          <div className="page-hero__art">
+            <IsoIcon kind="stack" size={148} />
+          </div>
         </div>
       </section>
 
@@ -99,12 +105,15 @@ export function Filings() {
               {shown.map((f) => (
                 <li key={f.id} className="filing">
                   <article aria-labelledby={`${f.id}-title`}>
-                    <p className="filing__meta">
-                      <span className="tag" data-company={f.company === "HDFC Bank" ? "hdfc" : "bajaj"}>
-                        {f.company}
-                      </span>
-                      <span className="tag tag--quiet">{f.kind}</span>
-                    </p>
+                    <div className="filing__head">
+                      <p className="filing__meta">
+                        <span className="tag" data-company={f.company === "HDFC Bank" ? "hdfc" : "bajaj"}>
+                          {f.company}
+                        </span>
+                        <span className="tag tag--quiet">{f.kind}</span>
+                      </p>
+                      <IsoIcon kind={f.kind === "Results" ? "bars" : f.kind === "Earnings call" ? "sphere" : "stack"} size={44} />
+                    </div>
                     <h2 id={`${f.id}-title`} className="filing__title">
                       {f.title}
                     </h2>

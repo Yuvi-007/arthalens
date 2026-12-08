@@ -3,6 +3,7 @@ import { type ChangeEvent, type KeyboardEvent, useId, useRef, useState } from "r
 import { Link } from "react-router-dom";
 import { usePageMeta } from "../lib/seo";
 import { PRESETS, STAGES } from "./content";
+import { IsoIcon } from "./iso";
 import { useHashScroll } from "./scroll";
 import { SectionHead } from "./ui";
 
@@ -170,7 +171,8 @@ export function HowItWorks() {
   return (
     <>
       <section className="page-hero" aria-labelledby="how-title">
-        <div className="wrap">
+        <div className="wrap page-hero__grid">
+          <div>
           <p className="eyebrow">How it works</p>
           <h1 id="how-title" className="display display--md">
             From a filing to a sentence you can check
@@ -178,6 +180,10 @@ export function HowItWorks() {
           <p className="page-hero__lede">
             Every answer goes through the same eight steps. Click through them to see what happens to your question.
           </p>
+          </div>
+          <div className="page-hero__art">
+            <IsoIcon kind="grid" size={148} />
+          </div>
         </div>
       </section>
 

@@ -1,5 +1,22 @@
 # PROGRESS
 
+## Frontend v3 restyle (2026-12-08), branch `feat/frontend-v2`
+
+Restyle after a Dribbble reference (light, chrome and gold, isometric 3D). Logic, test ids,
+labels, routes, `/?cite=` links and citation maths unchanged; no `apps/api` change.
+- Light theme is now the default (dark only if chosen); new paper/ink and graphite tokens, chrome
+  and gold vars. Wordmark text plus an inverted ink अर्थ box; new favicon.
+- `src/site/iso.tsx`: SVG isometric hero (`IsoScene`: rising chrome bars, one gold bar with a
+  citation box and "1.11% · p21" label, floating sphere/coin/cog; reduced motion respected) and
+  `IsoIcon`, used across every page.
+- One shared navbar (`src/site/chrome.css`) for site and app; in the app it carries the
+  Question/Matrix switch. Black pill buttons, pill segmented controls.
+- Workspace: large ask box, example cards, info cards. Matrix: numbered builder card, pill
+  checkboxes, action bar, rounded grid with gold citation pills, empty state.
+- Verified: tsc clean, Vitest 57/57, build OK, Playwright E2E desktop + tablet, visual pass in
+  light and dark.
+- CLAUDE.md "Color & Depth" line still describes the old obsidian/indigo look; update it.
+
 ## Frontend v2 redesign (2026-12-08), branch `feat/frontend-v2`
 
 Ground-up redesign of `apps/web`; no change to `apps/api`, endpoints, auth or citation bbox maths.

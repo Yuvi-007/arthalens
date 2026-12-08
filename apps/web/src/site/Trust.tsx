@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePageMeta } from "../lib/seo";
 import { EVAL_DATE, EVAL_QUESTIONS, RESULTS, WONT } from "./content";
+import { IsoIcon } from "./iso";
 import { useHashScroll } from "./scroll";
 import { SectionHead } from "./ui";
 
@@ -28,7 +29,8 @@ export function Trust() {
   return (
     <>
       <section className="page-hero" aria-labelledby="trust-title">
-        <div className="wrap">
+        <div className="wrap page-hero__grid">
+          <div>
           <p className="eyebrow">Trust</p>
           <h1 id="trust-title" className="display display--md">
             What we tested, what passed, and what didn't
@@ -48,12 +50,17 @@ export function Trust() {
               Known limits
             </a>
           </nav>
+          </div>
+          <div className="page-hero__art">
+            <IsoIcon kind="cube" size={148} />
+          </div>
         </div>
       </section>
 
       <section id="results" className="section section--tight" aria-labelledby="results-title">
         <div className="wrap">
           <SectionHead id="results-title" title="Test results" />
+          <div className="card results-card">
           <table className="results">
             <caption className="sr-only">ArthaLens test results, {EVAL_DATE}</caption>
             <thead>
@@ -76,6 +83,7 @@ export function Trust() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </section>
 

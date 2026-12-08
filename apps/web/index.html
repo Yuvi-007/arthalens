@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en-IN" data-theme="dark">
+<html lang="en-IN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ArthaLens: answers from company filings, with proof</title>
     <meta name="description" content="Ask questions about Indian company filings in plain English. Every answer links to the exact paragraph in the original PDF, maths is done by a calculator, and there are no buy or sell tips." />
-    <meta name="theme-color" content="#0b0d1f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ArthaLens" />
     <meta property="og:locale" content="en_IN" />
@@ -57,7 +57,7 @@
     <script>
       // Apply the saved theme before first paint to avoid a flash.
       try {
-        if (localStorage.getItem("arthalens:theme:v1") === "light") document.documentElement.dataset.theme = "light";
+        if (localStorage.getItem("arthalens:theme:v1") === "dark") document.documentElement.dataset.theme = "dark";
       } catch (e) {}
     </script>
   </head>
