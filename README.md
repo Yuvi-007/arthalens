@@ -8,6 +8,7 @@ came from, highlighted in the original PDF.
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![React 19](https://img.shields.io/badge/react-19-149eca)
 ![Postgres 16](https://img.shields.io/badge/postgres-16-336791)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
 ![RetailEdge home page: answers from company filings, every number shows its source](docs/screenshots/home.png)
 
@@ -38,6 +39,7 @@ The current build covers HDFC Bank and Bajaj Finserv for Q2 FY27 (six filings, 1
 - [Security and compliance](#security-and-compliance)
 - [Roadmap and known limits](#roadmap-and-known-limits)
 - [Further reading](#further-reading)
+- [License](#license)
 
 ## Features
 
@@ -302,6 +304,11 @@ The full product spec and phased roadmap are in [docs/DESIGN.md](docs/DESIGN.md)
 - [docs/SECURITY.md](docs/SECURITY.md): threat model and security review
 - [PROGRESS.md](PROGRESS.md): milestone log with verified results and decisions
 - [CLAUDE.md](CLAUDE.md): engineering rules for AI-assisted work on this repo
+
+## License
+
+[MIT](LICENSE). The seed filings are public exchange documents and are not part of this
+repository.
 
 ---
 
