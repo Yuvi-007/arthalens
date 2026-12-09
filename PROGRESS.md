@@ -1,5 +1,17 @@
 # PROGRESS
 
+## README walkthrough video (2026-12-09), branch `docs/walkthrough-video`
+
+- **Added** `docs/media/retailedge-walkthrough.mp4` (48 s, 1280x720, 30 fps, 975 KB, under the
+  1 MB pre-commit limit; the 1080p master stays in `brag-output-*/brag.mp4`) and its
+  README poster `docs/media/walkthrough-poster.jpg`; the poster now leads the README and links to
+  the video. The citation screenshot moved down into Features.
+- **How it was made** (brag skill, slim workflow): the live stack was recorded with Playwright
+  (homepage, cited answer + PDF highlight, sandbox YoY, refused advice question, Research Matrix +
+  Excel export); title, architecture (8 stages, 3 guardrails) and outro cards were drawn in HTML
+  with the app's own fonts and colours; ffmpeg cut, captioned and mixed a generated 100 BPM bed.
+  Working files stay in the gitignored `brag-output-*/` folder.
+
 ## Rebrand to RetailEdge and repo cleanup (2026-12-08), branch `chore/rebrand-retailedge`
 
 The project was called ArthaLens until this entry; older entries below were rewritten to the new
