@@ -10,12 +10,13 @@ came from, highlighted in the original PDF.
 ![Postgres 16](https://img.shields.io/badge/postgres-16-336791)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-![The 48-second RetailEdge walkthrough, playing in a loop: what it is, the eight steps from question to cited answer, a citation opening the filing, a growth rate from the Python sandbox, a refused advice question and the Research Matrix exported to Excel](docs/media/retailedge-walkthrough.webp)
+![The 46-second RetailEdge walkthrough, playing in a loop: what it is, the eight steps from question to cited answer, a citation opening the filing, a growth rate from the Python sandbox, a refused advice question and the Research Matrix exported to Excel](docs/media/retailedge-walkthrough.avif)
 
-<sub>**48-second walkthrough**, recorded on the live app and looping above: what RetailEdge is, the
-eight steps from question to cited answer, then a cited answer whose citation opens the filing on
-the exact paragraph, a growth rate worked out by the Python sandbox, a refused "Should I buy?"
-question, and a Research Matrix exported to Excel. [Sharper 720p version with sound](docs/media/retailedge-walkthrough.mp4).</sub>
+<sub>**46-second walkthrough** in 1080p at 60 fps, recorded frame by frame on the live app and
+looping above: what RetailEdge is, the eight steps from question to cited answer, then a cited
+answer whose citation opens the filing on the exact paragraph, a growth rate worked out by the
+Python sandbox, a refused "Should I buy?" question, and a Research Matrix exported to Excel.
+[Watch it with sound (1080p60 MP4)](docs/media/retailedge-walkthrough.mp4).</sub>
 
 RetailEdge reads NSE and BSE filings (quarterly results, investor presentations and earnings-call
 transcripts) and answers questions about them. Three rules make the answers trustworthy:

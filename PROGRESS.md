@@ -1,6 +1,16 @@
 # PROGRESS
 
-## README walkthrough video (2026-12-09), branches `docs/walkthrough-video`, `docs/readme-looping-video`
+## README walkthrough video (2026-12-09), branches `docs/walkthrough-video`, `docs/readme-looping-video`, `docs/readme-smooth-hd-video`
+
+- **Smooth HD (latest):** the walkthrough was re-captured deterministically at 60 fps instead of
+  screen-recorded. Playwright's fake clock drives timers and rAF, every CSS animation is stepped
+  by exactly 1/60 s, native smooth scrolling is replayed on rAF, and each frame is a 2880x1620 CDP
+  screenshot of a 1280x720 layout. Composed at 1920x1080, 60 fps, 45.6 s. The README loops
+  `docs/media/retailedge-walkthrough.avif` (animated AVIF, 1080p60, 5.3 MB) and links
+  `retailedge-walkthrough.mp4` (1080p60 with sound, 7.5 MB); the 6 fps WebP is removed.
+  `check-added-large-files` now excludes `docs/media/*.{mp4,webp,avif,gif}` only (approved by the
+  owner); the 1 MB limit still applies everywhere else. Rig and scripts: gitignored
+  `brag-output-2026-12-09-082151/work/` (`rig.cjs`, `record3.cjs`, `compose2.cjs`).
 
 - **Looping in the README:** GitHub never autoplays video, so the README now shows
   `docs/media/retailedge-walkthrough.webp`, an animated WebP of the whole 48 s (800x450, 6 fps,
