@@ -1,6 +1,11 @@
 # PROGRESS
 
-## README walkthrough video (2026-12-09), branch `docs/walkthrough-video`
+## README walkthrough video (2026-12-09), branches `docs/walkthrough-video`, `docs/readme-looping-video`
+
+- **Looping in the README:** GitHub never autoplays video, so the README now shows
+  `docs/media/retailedge-walkthrough.webp`, an animated WebP of the whole 48 s (800x450, 6 fps,
+  976 KB, loops forever), and links the 720p `.mp4` with sound under it. The play-button poster
+  `walkthrough-poster.jpg` from the first version is removed.
 
 - **Added** `docs/media/retailedge-walkthrough.mp4` (48 s, 1280x720, 30 fps, 975 KB, under the
   1 MB pre-commit limit; the 1080p master stays in `brag-output-*/brag.mp4`) and its
