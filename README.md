@@ -10,10 +10,12 @@ came from, highlighted in the original PDF.
 ![Postgres 16](https://img.shields.io/badge/postgres-16-336791)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-![A cited answer in the workspace: the citation opens HDFC Bank's results on page 21 with the source paragraph boxed in amber](docs/screenshots/workspace-citation.png)
+[![Watch the 48-second RetailEdge walkthrough: cited answers, maths in Python, SEBI guardrails and the Research Matrix](docs/media/walkthrough-poster.jpg)](docs/media/retailedge-walkthrough.mp4)
 
-<sub>Live answer from the workspace. Clicking `HDFC Bank Results FY27:p21` opened the filing at page
-21 and boxed the exact paragraph the 1.11% came from.</sub>
+<sub>**48-second walkthrough** (click to play). Recorded on the live app: what RetailEdge is, the
+eight steps from question to cited answer, then a cited answer whose citation opens the filing on
+the exact paragraph, a growth rate worked out by the Python sandbox, a refused "Should I buy?"
+question, and a Research Matrix exported to Excel.</sub>
 
 RetailEdge reads NSE and BSE filings (quarterly results, investor presentations and earnings-call
 transcripts) and answers questions about them. Three rules make the answers trustworthy:
@@ -57,6 +59,11 @@ The current build covers HDFC Bank and Bajaj Finserv for Q2 FY27 (six filings, 1
 | **Company scope** | A question about one company only searches that company's filings. Listed companies that are not indexed yet get "Not disclosed" before any model call. |
 | **Audit ledger** | Every query, retrieval, computation, answer and export is written to a hash-chained, append-only Postgres table under row-level security. |
 | **Keyboard-first UI** | `Ctrl K` to ask or jump, `J` / `K` to move between citations, `Esc` to close the viewer. Light theme by default, graphite dark mode on request. |
+
+![A cited answer in the workspace: the citation opens HDFC Bank's results on page 21 with the source paragraph boxed in amber](docs/screenshots/workspace-citation.png)
+
+<sub>Live answer from the workspace. Clicking `HDFC Bank Results FY27:p21` opened the filing at page
+21 and boxed the exact paragraph the 1.11% came from.</sub>
 
 | Research Matrix | Home page |
 | :--- | :--- |
