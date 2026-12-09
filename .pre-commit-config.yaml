@@ -5,6 +5,8 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
         args: [--maxkb=1024]
+        # README walkthrough media may exceed 1 MB (approved 2026-12-09); the limit applies everywhere else.
+        exclude: ^docs/media/[^/]+\.(mp4|webp|avif|gif)$
       - id: check-merge-conflict
       - id: check-json
         exclude: tsconfig
